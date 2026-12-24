@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Сахна сынағы</title><link rel="stylesheet" href="../css/fonts.css">
+<style>html,body{margin:0;height:100%}canvas{width:100%;height:100%;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { Stage } from '../js/three/stage.js'; import { BUILDS } from '../js/data.js';
+await document.fonts.load('700 20px Onest', 'AЯқ'); await document.fonts.load('800 20px Onest', 'AЯқ'); await document.fonts.load('600 20px Onest', 'AЯқ');
+const q = new URLSearchParams(location.search), b = BUILDS.find((x) => x.id === q.get('b')) || BUILDS[0];
+const s = (window.stage = new Stage(document.getElementById('c'), { level: q.has('l') ? +q.get('l') : 2, day: +(q.get('day') || 0), head: q.has('head') ? +q.get('head') : undefined, keep: true, hold: true }));
+s.setRgb(b.rgb, true); s.rig.set(b.parts, { instant: true }); if (q.get('f')) s.rig.setFocus(q.get('f')); if (q.has('x')) s.rig.setSpreadNow(1);
+s.adapt = () => {}; if (q.get('in')) { const [l, r, t2, b2] = q.get('in').split(',').map(Number); s.setInset({ l, r, t: t2, b: b2 }); } s.reframe(true); await s.ready(); for (let i = 0; i < 90; i++) s.step(0.033);
+window.settle = (n = 90) => { for (let i = 0; i < n; i++) s.step(0.033); return JSON.stringify({ ...s.r.info.render, geo: s.r.info.memory.geometries, tex: s.r.info.memory.textures }); };
+// Дүкен фотосының форматы: 3:4, күндізгі жарық
+window.photo = async (id) => { const b = BUILDS.find((x) => x.id === id); s.setRgb(b.rgb, true); s.rig.set(b.parts, { instant: true }); s.reframe(true); for (let i = 0; i < 24; i++) s.step(0.033); return s.canvas.toDataURL('image/webp', 0.86); };
+window.__ready = true;
+</script>

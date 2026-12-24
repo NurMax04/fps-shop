@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FPS SHOP: сборка компьютеров, 3D-конструктор системного блока</title>
+<meta name="description" content="Соберите системный блок в 3D. Конструктор проверяет совместимость Intel и AMD, памяти, габаритов и питания. Магазины в Астане и Актау, доставка по Казахстану.">
+<meta name="theme-color" content="#5200FF">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home">
+<header class="top" data-header></header>
+<main>
+  <section class="intro" id="intro">
+    <div class="hold">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="hero" id="hero"><h1 data-t="h_title"></h1><p data-t="h_sub"></p><div class="cta"><a class="btn white" href="build.html" data-t="h_go"></a><a class="btn ghost" href="build.html?auto" data-t="h_auto"></a></div></div>
+      <div class="split" id="split"><h2 data-t="h_apart"></h2><p data-t="h_apart_d"></p></div>
+      <div id="labels" hidden></div>
+    </div>
+  </section>
+
+  <section class="feed" id="builds"><div class="wrap"><h2 data-t="b_title"></h2><p class="lead" data-t="b_sub"></p></div><div class="grid" id="feed"></div></section>
+
+  <section class="plat"><div class="wrap"><h2 data-t="p_title"></h2><p class="lead" data-t="p_sub"></p><div class="socks" id="socks"></div></div></section>
+
+  <section class="serv on-violet"><div class="wrap"><h2 data-t="s_title"></h2><ul><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li><li data-t="s4"></li></ul>
+    <div class="where"><p data-t="s_where"></p><a class="btn white" id="wa" target="_blank" rel="noopener" data-t="s_write"></a><a class="ig" id="ig" target="_blank" rel="noopener">@fps_shopp</a></div></div></section>
+</main>
+<footer><p data-t="foot"></p></footer>
+<script type="module" src="js/home-page.js"></script>
+</body>
+</html>
