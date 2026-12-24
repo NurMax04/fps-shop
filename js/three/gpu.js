@@ -1,11 +1,11 @@
 // Видеокарта. Басы: артқы кронштейн жағындағы слот нүктесі. x — ұзындығы, z — платадан биіктігі, −y — желдеткіш жағы
-import { T, Kit, M, RGB, decal, text, roundRect, hole, poly, rotor, addRotor } from './kit.js';
+import { T, Kit, M, RGB, decal, text, roundRect, hole, poly, rotor, addRotor, std } from './kit.js';
 const PI = Math.PI;
 const mats = {
-  red: M.red, stripe: new T.MeshStandardMaterial({ color: 0x5b5f6c, roughness: 0.35, metalness: 0.7 }),
-  shroud: new T.MeshStandardMaterial({ color: 0x1d1e24, roughness: 0.55, metalness: 0.15 }),
-  matte: new T.MeshStandardMaterial({ color: 0x15161a, roughness: 0.75, metalness: 0.1 }),
-  ice: new T.MeshStandardMaterial({ color: 0xc9cdd8, roughness: 0.4, metalness: 0.05 }),
+  red: M.red, stripe: std(0x5b5f6c, 0.35, 0.7),
+  shroud: std(0x1d1e24, 0.55, 0.15),
+  matte: std(0x15161a, 0.75, 0.1),
+  ice: std(0xc9cdd8, 0.4, 0.05),
 };
 const chamfer = (L, H, a, b = a, c = a, d = a) => [[a, 0], [L - b, 0], [L, b], [L, H - c], [L - c, H], [d, H], [0, H - d], [0, a]];
 
@@ -51,7 +51,7 @@ export function buildGpu(it) {
     // бүйір қабырғалар: корпус терезесінен көрінетін жақ
     k.box(L - 30, 2.4, W - 12, body, [L / 2 - 4, H - 2.2, W / 2 - 2], [0, 0, 0], 0.8);
     k.box(L * 0.4, 2.4, W * 0.4, body, [L * 0.74, 9, W - 16], [0, 0, 0], 0.8);
-    xs.forEach((x) => k.add(new T.TorusGeometry(R + 1.4, 1.3, 6, 56), st === 'pulse' ? mats.red : white ? M.silver : mats.stripe, [x, H / 2, W - 0.3]));
+    xs.forEach((x) => k.ring(R + 1.4, 1.3, st === 'pulse' ? mats.red : white ? M.silver : mats.stripe, [x, H / 2, W - 0.3], [0, 0, 0], 56));
     const tri = (p, m, z = W - 0.4) => k.plate(poly(p), 1.5, m, [0, 0, z], [0, 0, 0], 0.4);
     const mid = n === 2 ? [L / 2] : [xs[0] + (xs[1] - xs[0]) / 2, xs[1] + (xs[2] - xs[1]) / 2];
     for (const x of mid) for (const s of [0, 1]) {

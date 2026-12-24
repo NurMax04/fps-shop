@@ -1,5 +1,6 @@
 // Процессор, аналық плата, жад, SSD, қуат блогы
-import { T, Kit, M, RGB, tone, decal, text, roundRect, hole, poly, rotor, addRotor, MESH, meshPanel, canvasTex } from './kit.js';
+import { T, Kit, M, RGB, tone, decal, text, roundRect, hole, poly, rotor, addRotor, MESH, meshPanel, std } from './kit.js';
+import { boardMap } from './layout.js';
 
 const PI = Math.PI;
 export const SIDE = [PI / 2, PI / 2, 0]; // x→y, y→z, z→x: пішін сызып, платаға тігінен қою
@@ -45,12 +46,6 @@ export function buildCpu(it) {
 }
 
 // ── Аналық плата. Басы — жоғарғы сол бұрыш (артқы порттар жағы), z — көрерменге қарай ──
-const FORM = { ATX: [244, 305], mATX: [244, 244], ITX: [170, 170] };
-export function boardMap(it) {
-  const f = it?.form || 'mATX', [w, h] = FORM[f], itx = f === 'ITX';
-  const slots = (it?.slots || 4) === 2 ? (itx ? [139, 149] : [166, 176]) : [160, 169.5, 179, 188.5];
-  return { w, h, itx, cpu: itx ? [86, -66] : [100, -82], ram: slots, ramY: itx ? -76 : -84, pcie: itx ? [84, -161] : [92, -170], m2: itx ? [84, -134] : [94, -147], atx: itx ? [163, -42] : [237, -86], eps: [24, -8] };
-}
 export function buildBoard(it) {
   const k = new Kit(), m = boardMap(it), { w, h } = m, white = it.color === 'white';
   const pcb = white ? M.pcbWhite : M.pcbBlack, plastic = white ? M.white : M.slot;
@@ -127,7 +122,7 @@ export function buildBoard(it) {
     k.plate(poly([[-2, -10], [24, -10], [30, -18], [30, -hh + 16], [22, -hh], [-2, -hh]]), 40, sink, [0, 0, 1.6], [0, 0, 0], 1.6);
     k.pop();
     k.mesh(decal(hh * 0.66, 14, (c, W, H) => { text(c, it.maker, W / 2, H / 2, 9, white ? '#5b6076' : '#dfe2ee', { align: 'center', weight: 800, spacing: 0.6, max: W - 6 }); }), [14, -hh / 2 - 6, 41.8], [0, 0, PI / 2]);
-    k.box(1.6, hh * 0.5, 0.6, new T.MeshStandardMaterial({ color: accent, roughness: 0.4 }), [26, -hh / 2, 41.4]);
+    k.box(1.6, hh * 0.5, 0.6, std(accent, 0.4), [26, -hh / 2, 41.4]);
   }
   // Артқы порттар
   k.box(16, m.itx ? 96 : 128, 1.5, M.steel, [2, m.itx ? -62 : -80, 2.4]);
@@ -219,13 +214,12 @@ function stick(k, it, x) {
 export function buildRam(it, xs = [-9.5, 9.5]) {
   const k = new Kit(); xs.forEach((x) => stick(k, it, x)); return k.build('ram');
 }
-export function ramSlots(board) { const m = boardMap(board); return m.ram.length === 4 ? [m.ram[1], m.ram[3]] : m.ram; }
 
 // ── SSD M.2 2280 ───────────────────────────────────────────────────────
 export function buildSsd(it) {
   const k = new Kit(), dark = it.style !== 'nv3';
   const S = roundRect(80, 22, 0.8); S.holes.push(hole(1.8, 40, 0));
-  k.plate(S, 0.9, dark ? M.pcbBlack : new T.MeshStandardMaterial({ color: 0x1b3a6b, roughness: 0.5 }), [0, 0, 0]);
+  k.plate(S, 0.9, dark ? M.pcbBlack : std(0x1b3a6b, 0.5), [0, 0, 0]);
   k.box(4, 19, 1.1, M.gold, [-38.6, 0, 0.45]);
   k.box(13, 13, 1.3, M.chip, [-24, 0, 1.5], [0, 0, 0], 0.2); k.box(13, 18, 1.4, M.chip, [2, 0, 1.5], [0, 0, 0], 0.2); k.box(13, 18, 1.4, M.chip, [20, 0, 1.5], [0, 0, 0], 0.2);
   for (let i = 0; i < 6; i++) k.box(1.6, 0.9, 0.8, M.gold, [-34 + (i % 2) * 3, -7 + i * 2.6, 1.3]);
@@ -256,7 +250,7 @@ export function buildPsu(it) {
   k.push([0, -43.2, 0], [PI / 2, 0, 0]);
   const R = Math.min(66, L / 2 - 4);
   k.add(new T.CircleGeometry(R, 48), M.slot, [0, 0, 0.1]);
-  for (let i = 1; i < 7; i++) k.add(new T.TorusGeometry((R * i) / 6.2, 0.8, 5, 48), white ? M.silver : M.steel, [0, 0, 5]);
+  for (let i = 1; i < 7; i++) k.ring((R * i) / 6.2, 0.8, white ? M.silver : M.steel, [0, 0, 5], [0, 0, 0], 48);
   for (let i = 0; i < 4; i++) k.box(R * 2, 1.6, 1.6, white ? M.silver : M.steel, [0, 0, 4.4], [0, 0, (i * PI) / 4]);
   k.cyl(13, 1.4, b, [0, 0, 6]);
   addRotor(k, rotor(R * 2, { lit: false, color: 'black', n: 11 }), [0, 0, 1.4]);

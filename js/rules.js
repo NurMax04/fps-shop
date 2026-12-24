@@ -1,10 +1,10 @@
 // Үйлесімділік ережелері. Браузерге тәуелсіз, test/rules.test.mjs арқылы тексеріледі.
 // check(build) → [{ code, level: 'ok'|'warn'|'err', cats, p }]; мәтіндері i18n.js ішінде, chk_<code>_<level>.
-import { byId, CATS, BUILDS } from './data.js';
+import { byId, ALL, BUILDS } from './data.js';
 
 export const parts = (ids) => {
   const o = {};
-  for (const c of CATS) o[c] = ids?.[c] ? byId[ids[c]] || null : null;
+  for (const c of ALL) o[c] = ids?.[c] ? byId[ids[c]] || null : null;
   return o;
 };
 
@@ -109,6 +109,10 @@ const R = {
   gen5({ ssd, board }) {
     if (!ssd || !board || ssd.gen < 5 || ['Z890', 'B860', 'X870', 'X870E', 'B850', 'Z790'].includes(board.chipset)) return;
     return { level: 'warn', cats: ['ssd', 'board'], p: {} };
+  },
+  screen({ gpu, monitor }) {
+    if (!gpu || !monitor) return;
+    return { level: gpu.idx >= monitor.need ? 'ok' : 'warn', cats: ['gpu', 'monitor'], p: { a: gpu.chip, b: monitor.tag } };
   },
   balance({ cpu, gpu }) {
     if (!cpu || !gpu) return;

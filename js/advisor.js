@@ -1,8 +1,8 @@
 // Кеңесші: автоматты жинақ, платформаны бірге ауыстыру, әр класқа ұсыныс, FPS бағасы.
-import { DB, CATS, byId } from './data.js';
+import { DB, CATS, ALL, byId } from './data.js';
 import { check, fit, parts, psuNeed, proven } from './rules.js';
 
-export const total = (b) => CATS.reduce((s, c) => s + (b[c] ? byId[b[c]].price : 0), 0);
+export const total = (b) => ALL.reduce((s, c) => s + (b[c] ? byId[b[c]].price : 0), 0);
 const warns = (b) => check(b).filter((x) => x.level === 'warn').length;
 
 // ── Бірге ауыстыру ──────────────────────────────────────────────────────
@@ -17,7 +17,7 @@ const MAY = {
 const hardErr = (b) => check(b).filter((x) => x.level === 'err' && !x.soft);
 const memo = new Map(); // тізім қайта салынғанда сол есеп қайталанбасын
 export function swapFor(build, item) {
-  const key = item.id + '|' + CATS.map((c) => build[c] || '').join(); if (memo.has(key)) return memo.get(key);
+  const key = item.id + '|' + ALL.map((c) => build[c] || '').join(); if (memo.has(key)) return memo.get(key);
   if (memo.size > 800) memo.clear(); const r = findSwap(build, item); memo.set(key, r); return r;
 }
 function findSwap(build, item) {
@@ -26,7 +26,7 @@ function findSwap(build, item) {
     const bad = hardErr(b);
     if (!bad.length) return b;
     if (!depth) return null;
-    const open = ORDER.filter((c) => MAY[item.cat].includes(c) && !locked.has(c) && b[c] && bad.some((x) => x.cats.includes(c)));
+    const open = ORDER.filter((c) => (MAY[item.cat] || []).includes(c) && !locked.has(c) && b[c] && bad.some((x) => x.cats.includes(c)));
     for (const cat of open) {
       const old = byId[build[cat]], anchor = Object.fromEntries([...locked].map((c) => [c, b[c]]));
       const cand = DB[cat].filter((x) => x.id !== b[cat] && !hardErr({ ...anchor, [cat]: x.id }).length)
@@ -61,6 +61,11 @@ export function advise(build, cat) {
   const p = parts(build); delete p[cat];
   const rest = { ...build, [cat]: null };
   if (!Object.values(rest).some(Boolean)) return null;
+  if (!CATS.includes(cat)) { // периферия: экран видеокартаға, қалғаны түсі мен бағасына қарай
+    const g = p.gpu, light = p.case?.color === 'white', by = (f) => [...DB[cat]].sort((a, b) => f(a) - f(b))[0];
+    if (cat === 'monitor') { if (!g) return { item: DB.monitor[0], why: ['value'] }; return { item: by((x) => (x.need > g.idx ? 9 : 0) + Math.abs(Math.log(x.need / Math.min(g.idx * 0.9, 165))) + x.price / 6e5), why: ['mon_gpu', g.chip] }; }
+    const rich = (g?.idx || 0) >= 160; return { item: by((x) => (light === (x.color === 'white') ? 0 : 0.5) + (rich ? (x.shop ? -0.6 : 0) + x.price / 4e5 : x.price / 6e4)), why: rich ? ['peri_top'] : ['value'] };
+  }
   const white = ['case', 'gpu', 'cooler', 'ram'].filter((c) => c !== cat && p[c]?.color === 'white').length >= 2;
   const ok = DB[cat].filter((x) => fit(rest, x).level !== 'err');
   if (!ok.length) return null;

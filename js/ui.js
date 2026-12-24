@@ -1,11 +1,12 @@
 // Беттерге ортақ бөліктер: белгілер, сипаттама жолдары, хабарлама мәтіні, шапка
-import { CATS, byId, SHOP } from './data.js';
+import { CATS, ALL, byId, SHOP } from './data.js';
 import { t, money, setLang, paint } from './i18n.js';
 import { total } from './advisor.js';
 import { svg } from './logo.js';
 export const I = {
   ok: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M5.8 10.3l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   warn: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l8.8 15.6a1 1 0 0 1-.9 1.5H2.1a1 1 0 0 1-.9-1.5z" fill="currentColor"/><path d="M10 7.4v4.6M10 15v.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  cam: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.500l1.200-1.700h3.600L13 4.500h3.500A1.500 1.500 0 0 1 18 6v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 2 15V6a1.500 1.500 0 0 1 1.500-1.500z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="10" cy="10.300" r="3.200" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',
   err: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>',
   x: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   back: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -28,12 +29,14 @@ export function spec(it) {
     ssd: () => [`PCIe ${it.gen}.0`, T('s_read', it.read)],
     psu: () => [T('s_w', it.w), it.cert === '80+' ? '80 Plus' : '80 Plus ' + it.cert, ...(it.modular ? [t('s_mod')] : [])],
     cooler: () => (it.type === 'aio' ? [T('s_rad', it.rad), T('s_tdp', it.tdp)] : [T('s_h', it.h), T('s_tdp', it.tdp), ...(it.sockets.length < 4 ? [it.sockets.join(', ')] : [])]),
+    monitor: () => [`${it.diag}"`, it.tag, `${it.hz} Hz`, it.panel],
+    keyboard: () => [it.size + '%', t('s_' + it.sw), t(it.wireless ? 's_wl' : 's_wire')], mouse: () => [ap(it, T('s_g', it.g)), t('s_' + it.shape), t(it.wireless ? 's_wl' : 's_wire')], headset: () => [t(it.wireless ? 's_wl' : 's_wire'), T('s_g', it.g)], pad: () => [`${it.w}×${it.d} ${t('s_mm')}`, T('s_thick', it.h)],
     case: () => [it.boards.at(-1), ap(it, T('s_gpu', it.gpu)), T('s_cool', it.cooler)],
   }[it.cat]();
 }
 export const checkText = (c) => t(`chk_${c.code}_${c.level}`, { ...c.p, spot: c.p.spot ? t('spot_' + c.p.spot) : '' });
 export function message(b) { // дүкен постындағыдай нөмірленген тізім
-  const l = CATS.filter((c) => b[c]).map((c, i) => `${i + 1}. ${t(c)}: ${byId[b[c]].name}${c === 'ram' ? ` ${byId[b[c]].type}-${byId[b[c]].mhz}` : ''}`);
+  const l = ALL.filter((c) => b[c]).map((c, i) => `${i + 1}. ${t(c)}: ${byId[b[c]].name}${c === 'ram' ? ` ${byId[b[c]].type}-${byId[b[c]].mhz}` : ''}`);
   return `${t('msg_hi')}\n\n${l.join('\n')}\n\n${t('msg_total', { p: money(total(b)) })}\n${t('msg_ask')}`;
 }
 export const wa = (text) => `https://wa.me/${SHOP.phone}${text ? '?text=' + encodeURIComponent(text) : ''}`;
@@ -41,7 +44,7 @@ export function header(page) {
   const el = document.querySelector('[data-header]'); if (!el) return;
   const a = (h, k, p) => `<a href="${h}" ${page === p ? 'aria-current="page"' : ''} data-t="${k}"></a>`;
   el.innerHTML = `<a class="brand" href="index.html" aria-label="FPS SHOP">${svg()}</a>
-    <nav>${a('build.html', 'nav_build', 'build')}${a('parts.html', 'nav_parts', 'parts')}${a('index.html#builds', 'nav_builds', '')}</nav>
+    <nav>${a('build.html', 'nav_build', 'build')}${a('parts.html', 'nav_parts', 'parts')}${a('clean.html', 'nav_clean', 'clean')}</nav>
     <div class="langs" role="group" aria-label="Тіл / Язык"><button data-lang="ru">RU</button><button data-lang="kk">ҚАЗ</button></div>`;
   el.addEventListener('click', (e) => { const l = e.target.closest('[data-lang]'); if (l) setLang(l.dataset.lang); });
   paint();

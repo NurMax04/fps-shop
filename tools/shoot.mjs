@@ -18,7 +18,7 @@ await Promise.all(jobs.map(async (j, ji) => {
   const { targetId } = await newWin(), t = { webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/page/${targetId}` };
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
   let id = 0; const wait = new Map(), logs = [];
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'log'].includes(m.params.type)) logs.push(m.params.type + ' ' + m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 700)); else if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) logs.push(m.params.response.status + ' ' + m.params.response.url); };
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'log'].includes(m.params.type)) logs.push(m.params.type + ' ' + m.params.args.map((a) => a.value ?? a.description).join(' ').replace(/\s+/g, ' ').slice(0, 330)); else if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) logs.push(m.params.response.status + ' ' + m.params.response.url); };
   const send = (method, params = {}) => new Promise((r) => { const n = ++id; wait.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   const ev = async (x) => { const r = await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return 'ERR ' + (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text); return r.result?.result?.value; };
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
@@ -41,6 +41,7 @@ await Promise.all(jobs.map(async (j, ji) => {
     if (s.eval) { const v = await ev(s.eval); if (v !== undefined && !s.quiet) console.log(`[${ji}]`, typeof v === 'string' ? v : JSON.stringify(v)); }
     if (s.save) { const v = await ev(s.save.expr); writeFileSync(s.save.file, Buffer.from(String(v).split(',')[1], 'base64')); }
     if (s.saveAll) { const v = JSON.parse(await ev(s.saveAll)); for (const [f, u] of Object.entries(v)) writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); console.log(`[${ji}] сақталды`, Object.keys(v).length); }
+    if (s.until) for (let i = 0; i < 260 && !(await ev(s.until)); i++) await sleep(200);
     if (s.sleep) await sleep(s.sleep);
     if (s.click) { const [x, y] = s.click; for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); }
     if (s.move) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: s.move[0], y: s.move[1] });

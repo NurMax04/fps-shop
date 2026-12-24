@@ -1,30 +1,32 @@
-import { CATS, DB, byId, BUILDS } from './data.js';
+import { CATS, PERI, ALL, DB, byId, BUILDS } from './data.js';
 import { check, fit, parts, draw, psuNeed, proven, worst } from './rules.js';
 import { total, swapFor, advise, autoBuild, fps } from './advisor.js';
-import { t, money, onLang, paint } from './i18n.js';
+import { t, money, onLang, paint, lang } from './i18n.js';
 import * as store from './store.js';
-import { I, img, nm, spec, checkText, message, wa, header, toast, copy, fonts, askSwap } from './ui.js';
+import { I, img, nm, spec, checkText, message, wa, header, toast, copy, askSwap } from './ui.js';
 
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search);
 const phone = matchMedia('(max-width: 940px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-let build = store.load() || { ...BUILDS[0].parts }, cat = null, filter = 'all', res = 0, day = false, apart = false, stage = null, undo = null;
+let build = store.load() || store.empty(), cat = null, filter = 'all', res = 0, day = false, apart = false, setup = false, stage = null, undo = null;
 let color = (BUILDS.find((b) => store.same(b.parts, build)) || BUILDS[0]).rgb; try { color = q.get('b') || q.get('preset') ? color : localStorage.getItem('fps-rgb') || color; } catch {}
-if (CATS.includes(q.get('cat'))) cat = q.get('cat');
+if (ALL.includes(q.get('cat'))) cat = q.get('cat');
 
 if (q.get('socket')) { // басты беттегі платформа таңдауы: ең тиімді толық жинақ сол сокетте
   const it = byId[{ LGA1700: 'i5-12600kf', LGA1851: 'u5-225f', AM4: 'r5-5600', AM5: 'r5-7500f' }[q.get('socket')]];
   if (it) { const r = swapFor(BUILDS[0].parts, it) || swapFor(BUILDS[1].parts, it); if (r) { build = r.build; store.save(build); cat = 'cpu'; } }
 }
 header('build');
-$('[data-act=tl]').innerHTML = I.tl; $('[data-act=tr]').innerHTML = I.tr; $('.sheet-x').innerHTML = I.x;
+$('[data-act=tl]').innerHTML = I.tl; $('[data-act=tr]').innerHTML = I.tr; $('.sheet-x').innerHTML = I.x; $('#zone').insertAdjacentHTML('afterbegin', I.cam);
 const L0 = $('[data-act=light]'); L0.innerHTML = I.lamp + '<span data-t="light"></span>';
 
 // ── Жинақты өзгерту ─────────────────────────────────────────────────────
 function commit(next, msg, { instant } = {}) {
-  const prev = { ...build }; build = Object.fromEntries(CATS.map((c) => [c, next[c] || null])); store.save(build);
+  const prev = { ...build }, was = store.count(build); build = Object.fromEntries(ALL.map((c) => [c, next[c] || null])); store.save(build);
   stage?.rig.set(build, { instant }); stage?.reframe();
   if (msg) { undo = prev; toast(msg, { label: t('undo'), run: () => commit(undo) }); }
-  history.replaceState(null, '', location.pathname); draw_();
+  history.replaceState(null, '', location.pathname);
+  if (was < 8 && store.count(build) === 8 && worst(check(build).filter((c) => !c.soft)) !== 'err') return open(null); // соңғы бөлшек қойылды: нәтижені көрсетеміз
+  draw_();
 }
 function choose(id) {
   const it = byId[id]; if (build[it.cat] === id) return;
@@ -34,13 +36,14 @@ function choose(id) {
 // ── Сол жақ тізім ───────────────────────────────────────────────────────
 function drawList(list) {
   const bad = new Set(list.filter((c) => c.level === 'err').flatMap((c) => (c.soft ? ['gpu'] : c.cats))), wr = new Set(list.filter((c) => c.level === 'warn').flatMap((c) => c.cats));
-  $('#slots').innerHTML = CATS.map((c) => {
+  const row = (c) => {
     const it = byId[build[c]], m = bad.has(c) ? `<span class="mk err">${I.err}</span>` : wr.has(c) ? `<span class="mk warn">${I.warn}</span>` : '';
     return `<li><button data-cat="${c}" ${c === cat ? 'aria-current="true"' : ''} class="${it ? '' : 'none'}"><span class="th">${it ? img(it) : ''}</span><span class="tx"><small><span class="lg">${t(c)}</span><span class="sm">${t(c + '_s')}</span></small><b>${it ? nm(it) : t('choose')}</b></span>${m}<span class="pr">${it ? money(it.price) : ''}</span></button></li>`;
-  }).join('');
+  };
+  $('#slots').innerHTML = CATS.map(row).join('') + `<li class="grp"><span>${t('peri')}</span><small>${t('peri_opt')}</small></li>` + PERI.map(row).join('');
   const s = money(total(build)); $('#total').textContent = s; $('#total2').textContent = s;
-  const n = store.count(build); $('#send').href = wa(message(build)); $('#send').toggleAttribute('hidden', !n); $('.sum-links').hidden = !n; $('[data-act=clear]').disabled = !n;
-  $('#tabs').innerHTML = `<button data-cat="" ${cat ? '' : 'aria-current="true"'}><span class="th st ${worst(list)}">${I[worst(list)]}</span>${t('checks')}</button>` + CATS.map((c) => `<button data-cat="${c}" ${c === cat ? 'aria-current="true"' : ''}><span class="th">${build[c] ? img(byId[build[c]]) : '<i>+</i>'}</span>${t(c + '_s')}${bad.has(c) ? `<em class="err"></em>` : ''}</button>`).join('');
+  const n = store.count(build) + store.extra(build); $('#send').href = wa(message(build)); $('#send').toggleAttribute('hidden', !n); $('.sum-links').hidden = !n; $('[data-act=clear]').disabled = !n;
+  $('#tabs').innerHTML = `<button data-cat="" ${cat ? '' : 'aria-current="true"'}><span class="th st ${worst(list)}">${I[worst(list)]}</span>${t('checks')}</button>` + ALL.map((c) => `<button data-cat="${c}" ${c === cat ? 'aria-current="true"' : ''}><span class="th">${build[c] ? img(byId[build[c]]) : '<i>+</i>'}</span>${t(c + '_s')}${bad.has(c) ? `<em class="err"></em>` : ''}</button>`).join('');
 }
 function drawStatus(list) {
   const e = list.filter((c) => c.level === 'err' && !c.soft).length, w = list.filter((c) => c.level === 'warn' || c.soft && c.level === 'err').length, n = CATS.filter((c) => !build[c] && !(c === 'gpu' && byId[build.cpu]?.igpu)).length;
@@ -57,8 +60,9 @@ function viewChecks(list) {
   if (p.gpu && p.case) m += meter(t('m_gpu'), p.gpu.len, p.case.gpu, t('mm', { a: p.gpu.len, b: p.case.gpu }), lv('gpulen'));
   if (p.cooler && p.cooler.type !== 'aio' && p.case) m += meter(t('m_cool'), p.cooler.h, p.case.cooler, t('mm', { a: p.cooler.h, b: p.case.cooler }), lv('tall'));
   if (p.psu && (p.cpu || p.gpu)) m += meter(t('m_pow'), draw(p), p.psu.w, t('watt', { a: draw(p), b: p.psu.w }), lv('power'));
-  const f = fps(build, res), top = 700;
-  return `<h2>${t('checks')}</h2>
+  const f = fps(build, res), top = 700, done = !miss.length && worst(list) !== 'err';
+  if (!store.count(build)) return `<h2>${t('start_t')}</h2><div class="start"><button data-cat="cpu"><b>${t('start_0')}</b><span>${t('start_0d')}</span></button><button data-act="auto"><b>${t('auto')}</b><span>${t('start_1d')}</span></button></div><h3>${t('start_2')}</h3><div class="pre">${BUILDS.map((x) => `<button data-pre="${x.id}"><img src="img/builds/${x.id}.webp" alt="" width="360" height="450" loading="lazy" decoding="async"><b>${x.title[lang]}</b><span>${byId[x.parts.cpu].mark}, ${byId[x.parts.gpu].chip}</span></button>`).join('')}</div>`;
+  return `${done ? `<a class="ready" href="photo.html"><img src="img/photo-zone.webp" alt="" width="640" height="360" decoding="async"><span><b>${t('ready_t')}</b>${t('ready_d')}</span><em>${I.cam}${t('ready_go')}</em></a>` : ''}<h2>${t('checks')}</h2>
     ${rows ? `<ul class="checks">${rows}</ul>` : `<p class="empty">${t('st_empty')}</p>`}
     ${miss.length && miss.length < 8 ? `<p class="miss-h">${t('need_list')}</p><p class="miss">${miss.map((c) => `<button data-cat="${c}">${t(c)}</button>`).join('')}</p>` : ''}
     ${m ? `<div class="meters">${m}</div>` : ''}
@@ -74,6 +78,9 @@ const FILTERS = {
   gpu: [['nvidia', 'NVIDIA', (x) => x.vendor === 'nvidia'], ['amd', 'AMD', (x) => x.vendor === 'amd'], ['intel', 'Intel', (x) => x.vendor === 'intel']],
   ram: ['DDR4', 'DDR5'].map((s) => [s, s, (x) => x.type === s]),
   cooler: [['air', () => t('f_air'), (x) => x.type === 'air'], ['aio', () => t('f_aio'), (x) => x.type === 'aio'], ['box', () => t('f_box'), (x) => x.type === 'box']],
+  mouse: [['wl', () => t('s_wl'), (x) => x.wireless], ['wire', () => t('s_wire'), (x) => !x.wireless]],
+  headset: [['wl', () => t('s_wl'), (x) => x.wireless], ['wire', () => t('s_wire'), (x) => !x.wireless]],
+  keyboard: [['mech', () => t('s_mech'), (x) => x.sw === 'mech'], ['mag', () => t('s_mag'), (x) => x.sw === 'mag']],
   case: [['black', () => t('black'), (x) => x.color === 'black'], ['white', () => t('white'), (x) => x.color === 'white']],
 };
 function card(it, f) {
@@ -99,13 +106,15 @@ let shownCat;
 function draw_() {
   const list = check(build), p = $('#pick'), y = shownCat === cat ? p.scrollTop : 0; shownCat = cat;
   drawList(list); drawStatus(list); p.innerHTML = cat ? viewPick() : viewChecks(list); p.scrollTop = y;
-  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.view === '1') === apart));
+  document.querySelectorAll('[data-view]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.view === (apart ? '1' : setup ? '2' : '0')); if (b.dataset.view === '2') b.hidden = !store.extra(build); if (b.dataset.view === '1') b.hidden = store.count(build) < 2; });
+  $('#zone').hidden = store.count(build) < 8 || worst(list) === 'err';
   $('[data-act=light]').setAttribute('aria-pressed', day);
   $('#dots').innerHTML = ['violet', 'magenta', 'ice', 'mint', 'rainbow'].map((c) => `<button data-rgb="${c}" class="${c}" aria-pressed="${c === color}" aria-label="${t('c_' + c)}" title="${t('c_' + c)}"></button>`).join('');
   $('#hint').textContent = t(matchMedia('(pointer: coarse)').matches ? 'drag_m' : 'drag'); labels();
 }
 function open(c, focus = true) {
   cat = c || null; filter = 'all'; if (cat && apart) { apart = false; document.body.classList.remove('apart'); stage?.rig.setSpread(0); }
+  if (setup && cat) { setup = false; if (stage) stage.setup = false; }
   stage?.rig.setFocus(cat); stage?.reframe(); draw_(); sheet(false);
   if (focus) { $('#pick').focus({ preventScroll: true }); } $('#tabs [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
 }
@@ -136,7 +145,7 @@ function openAuto() {
     f.querySelector('[value=go]').disabled = !r;
   };
   let tm; f.oninput = (e) => { f.querySelector('output').textContent = money(+f.budget.value); clearTimeout(tm); tm = setTimeout(upd, e.target.type === 'range' ? 140 : 0); };
-  d.onclose = () => { if (d.returnValue === 'go' && r) { cat = null; stage?.rig.setFocus(null); commit(r.build, t('swapped')); } d.returnValue = ''; };
+  d.onclose = () => { if (d.returnValue === 'go' && r) { cat = null; stage?.rig.setFocus(null); commit({ ...build, ...r.build }, t('swapped')); } d.returnValue = ''; };
   upd(); d.showModal();
 }
 addEventListener('click', async (e) => {
@@ -145,8 +154,9 @@ addEventListener('click', async (e) => {
   if (D.rm) return commit({ ...build, [D.rm]: null }, t('done_rm', { p: byId[build[D.rm]].name }));
   if (D.cat !== undefined) return open(D.cat);
   if (D.f) { filter = D.f; return draw_(); }
+  if (D.pre) { const x = BUILDS.find((y) => y.id === D.pre); color = x.rgb; stage?.setRgb(color); cat = null; return commit({ ...build, ...x.parts }, t('swapped')); }
   if (D.res) { res = +D.res; return draw_(); }
-  if (D.view) { apart = D.view === '1'; document.body.classList.toggle('apart', apart); cat = null; stage?.rig.setFocus(null); stage?.rig.setSpread(apart ? 1 : 0); stage?.reframe(); return draw_(); }
+  if (D.view) { apart = D.view === '1'; setup = D.view === '2'; if (stage) stage.setup = setup; document.body.classList.toggle('apart', apart); cat = null; stage?.rig.setFocus(null); stage?.rig.setSpread(apart ? 1 : 0); stage?.reframe(); return draw_(); }
   if (D.rgb) { color = D.rgb; try { localStorage.setItem('fps-rgb', color); } catch {} stage?.setRgb(color); return draw_(); }
   switch (D.act) {
     case 'light': day = !day; stage?.setDay(day ? 1 : 0); document.body.classList.toggle('day', day); return draw_();
@@ -164,10 +174,10 @@ onLang(() => draw_()); draw_(); paint();
 // ── 3D ─────────────────────────────────────────────────────────────────
 const inset = () => stage && stage.setInset(phone.matches ? { l: 0, r: 0, t: 4, b: 56 } : { l: $('.list').offsetWidth, r: $('#pick').offsetWidth, t: 64, b: 128 });
 try {
-  const [{ Stage }] = await Promise.all([import('./three/stage.js'), fonts()]);
+  const { Stage } = await import('./three/stage.js');
   await new Promise((r) => setTimeout(r)); // алдымен тізім көрінсін
-  stage = new Stage($('#scene'), { hold: true, onPick: (c) => open(c, false), onFrame: place, onLost: () => document.body.classList.add('no3d'), head: phone.matches ? 0.5 : 1.7 });
-  window.stage = stage; $('#scene').addEventListener('pointerdown', () => $('#hint').classList.add('off'), { once: true }); stage.setRgb(color, true); stage.rig.set(build, { instant: calm.matches || q.has('still'), lazy: true }); inset(); stage.reframe(true); addEventListener('resize', inset);
+  stage = new Stage($('#scene'), { onPick: (c) => open(c, false), onFrame: place, onLost: () => document.body.classList.add('no3d'), head: phone.matches ? 0.5 : 1.7 });
+  window.stage = stage; $('#scene').addEventListener('pointerdown', () => $('#hint').classList.add('off'), { once: true }); stage.setRgb(color, true); stage.rig.set(build, { instant: calm.matches || q.has('still') }); inset(); stage.reframe(true); addEventListener('resize', inset);
   await stage.ready(); if (cat) { stage.rig.setFocus(cat); stage.reframe(); } stage.wake();
   document.body.classList.add('live');
 } catch (err) { console.error(err); document.body.classList.add('no3d'); const p = document.createElement('p'); p.className = 'no3d-t'; p.textContent = t('no3d'); $('#stage').append(p); }

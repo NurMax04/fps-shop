@@ -8,7 +8,9 @@ export const SHOP = {
   cities: ['Астана', 'Актау'],
 };
 
-export const CATS = ['cpu', 'board', 'gpu', 'ram', 'ssd', 'psu', 'cooler', 'case'];
+export const CATS = ['cpu', 'board', 'gpu', 'ram', 'ssd', 'psu', 'cooler', 'case']; // жүйелік блок
+export const PERI = ['monitor', 'keyboard', 'mouse', 'headset', 'pad']; // периферия, міндетті емес
+export const ALL = [...CATS, ...PERI];
 
 const cpu = [
   { id: 'i3-12100f', brand: 'intel', name: 'Intel Core i3-12100F', mark: 'i3-12100F', socket: 'LGA1700', cores: 4, threads: 8, boost: 4.3, power: 89, igpu: false, mem: ['DDR4', 'DDR5'], game: 82, work: 46, price: 46000 },
@@ -101,19 +103,19 @@ const psu = [
   { id: 'thor1200', name: 'ASUS ROG Thor 1200P2', w: 1200, cert: 'Platinum', modular: true, len: 190, color: 'black', plug16: true, oled: true, price: 215000 },
 ];
 
-const ALL = ['LGA1700', 'LGA1851', 'AM4', 'AM5'];
+const SOCK = ['LGA1700', 'LGA1851', 'AM4', 'AM5'];
 const cooler = [
   { id: 'box-intel', name: 'Intel Laminar RM1', type: 'box', h: 47, tdp: 95, sockets: ['LGA1700'], style: 'laminar', color: 'black', price: 5000 },
   { id: 'box-amd', name: 'AMD Wraith Stealth', type: 'box', h: 54, tdp: 90, sockets: ['AM4', 'AM5'], style: 'wraith', color: 'black', price: 5000 },
-  { id: 'ag400', name: 'DeepCool AG400 ARGB', type: 'air', h: 150, tdp: 220, sockets: ALL, towers: 1, fans: 1, style: 'ag', color: 'black', rgb: true, price: 14500 },
-  { id: 'se224', name: 'ID-Cooling SE-224-XTS ARGB', type: 'air', h: 151, tdp: 220, sockets: ALL, towers: 1, fans: 1, style: 'se', color: 'black', rgb: true, price: 17500, shop: true },
-  { id: 'rt620', name: 'PCCooler RT620 ARGB', type: 'air', h: 157, tdp: 265, sockets: ALL, towers: 2, fans: 2, style: 'rt', color: 'black', rgb: true, price: 23000, shop: true },
-  { id: 'ag620w', name: 'DeepCool AG620 G2 WH ARGB', type: 'air', h: 156, tdp: 260, sockets: ALL, towers: 2, fans: 2, style: 'ag', color: 'white', rgb: true, price: 29000, shop: true },
-  { id: 'nhd15', name: 'Noctua NH-D15 G2', type: 'air', h: 168, tdp: 280, sockets: ALL, towers: 2, fans: 2, style: 'noctua', color: 'silver', price: 82000 },
-  { id: 'le520', name: 'DeepCool LE520 ARGB 240', type: 'aio', rad: 240, tdp: 280, sockets: ALL, style: 'round', color: 'black', rgb: true, price: 44000 },
+  { id: 'ag400', name: 'DeepCool AG400 ARGB', type: 'air', h: 150, tdp: 220, sockets: SOCK, towers: 1, fans: 1, style: 'ag', color: 'black', rgb: true, price: 14500 },
+  { id: 'se224', name: 'ID-Cooling SE-224-XTS ARGB', type: 'air', h: 151, tdp: 220, sockets: SOCK, towers: 1, fans: 1, style: 'se', color: 'black', rgb: true, price: 17500, shop: true },
+  { id: 'rt620', name: 'PCCooler RT620 ARGB', type: 'air', h: 157, tdp: 265, sockets: SOCK, towers: 2, fans: 2, style: 'rt', color: 'black', rgb: true, price: 23000, shop: true },
+  { id: 'ag620w', name: 'DeepCool AG620 G2 WH ARGB', type: 'air', h: 156, tdp: 260, sockets: SOCK, towers: 2, fans: 2, style: 'ag', color: 'white', rgb: true, price: 29000, shop: true },
+  { id: 'nhd15', name: 'Noctua NH-D15 G2', type: 'air', h: 168, tdp: 280, sockets: SOCK, towers: 2, fans: 2, style: 'noctua', color: 'silver', price: 82000 },
+  { id: 'le520', name: 'DeepCool LE520 ARGB 240', type: 'aio', rad: 240, tdp: 280, sockets: SOCK, style: 'round', color: 'black', rgb: true, price: 44000 },
   { id: 'lf3-280', name: 'Arctic Liquid Freezer III 280', type: 'aio', rad: 280, tdp: 330, sockets: ['LGA1700', 'LGA1851', 'AM4', 'AM5'], style: 'arctic', color: 'black', price: 58000 },
-  { id: 'vistek360', name: 'Cougar Poseidon Vistek Pro ARGB 360', type: 'aio', rad: 360, tdp: 340, sockets: ALL, style: 'round', lcd: true, color: 'black', rgb: true, price: 88000, shop: true },
-  { id: 'hydroshift', name: 'Lian Li HydroShift II LCD-C 360CL', type: 'aio', rad: 360, tdp: 350, sockets: ALL, style: 'lcd', lcd: true, color: 'white', rgb: true, price: 148000, shop: true },
+  { id: 'vistek360', name: 'Cougar Poseidon Vistek Pro ARGB 360', type: 'aio', rad: 360, tdp: 340, sockets: SOCK, style: 'round', lcd: true, color: 'black', rgb: true, price: 88000, shop: true },
+  { id: 'hydroshift', name: 'Lian Li HydroShift II LCD-C 360CL', type: 'aio', rad: 360, tdp: 350, sockets: SOCK, style: 'lcd', lcd: true, color: 'white', rgb: true, price: 148000, shop: true },
 ];
 
 // rad: қай жерге қандай радиатор сияды. fans — зауыттан тұратын желдеткіштер
@@ -128,9 +130,53 @@ const kase = [
   { id: 'ch160', name: 'DeepCool CH160', style: 'cube', D: 336, W: 200, H: 284, boards: ['ITX', 'mATX'], gpu: 305, cooler: 172, rad: {}, psu: 160, color: 'black', fanStyle: 'plain', fans: { rear: 1 }, price: 29000, approx: true },
 ];
 
-export const DB = { cpu, board, gpu, ram, ssd, psu, cooler, case: kase };
+
+// ── Периферия ──────────────────────────────────────────────────────────
+// need: осы экранға жайлы ойнау үшін видеокартаның ең аз индексі
+const monitor = [
+  { id: 'xiaomi-g24i', name: 'Xiaomi G24i', diag: 23.8, res: '1920×1080', tag: 'Full HD', hz: 180, panel: 'IPS', need: 40, color: 'black', style: 'slim', price: 52000 },
+  { id: 'msi-275qf', name: 'MSI MAG 275QF', diag: 27, res: '2560×1440', tag: '2K', hz: 180, panel: 'IPS', need: 95, color: 'black', style: 'tripod', price: 99000 },
+  { id: 'odyssey-g5', name: 'Samsung Odyssey G5 34"', diag: 34, res: '3440×1440', tag: '2K Ultrawide', hz: 165, panel: 'VA', need: 115, wide: true, curved: true, color: 'black', style: 'slim', price: 205000 },
+  { id: 'lg-27gr93u', name: 'LG UltraGear 27GR93U', diag: 27, res: '3840×2160', tag: '4K', hz: 144, panel: 'IPS', need: 160, color: 'black', style: 'tripod', price: 245000 },
+  { id: 'xl2566k', name: 'ZOWIE XL2566K', diag: 24.5, res: '1920×1080', tag: 'Full HD', hz: 360, panel: 'TN', need: 100, color: 'black', style: 'esport', price: 265000 },
+  { id: 'pg27aqwp', name: 'ASUS ROG Swift PG27AQWP-W', diag: 26.5, res: '2560×1440', tag: '2K', hz: 540, panel: 'OLED', need: 160, color: 'white', style: 'rog', price: 790000, shop: true },
+];
+const keyboard = [
+  { id: 'aula-f75', name: 'AULA F75 Pro', size: 75, sw: 'mech', wireless: true, color: 'white', rgb: true, price: 29000 },
+  { id: 'origins-core', name: 'HyperX Alloy Origins Core', size: 80, sw: 'mech', wireless: false, color: 'black', rgb: true, price: 42000 },
+  { id: 'keychron-v1', name: 'Keychron V1', size: 75, sw: 'mech', wireless: false, color: 'black', rgb: true, price: 46000 },
+  { id: 'tkl-rapid', name: 'Logitech G PRO X TKL Rapid', size: 80, sw: 'mag', wireless: false, color: 'black', rgb: true, price: 98000, shop: true },
+  { id: 'huntsman-v3', name: 'Razer Huntsman V3 Pro TKL', size: 80, sw: 'mag', wireless: false, color: 'white', rgb: true, price: 112000 },
+  { id: 'wooting-60he', name: 'Wooting 60HE+', size: 60, sw: 'mag', wireless: false, color: 'black', rgb: true, price: 115000 },
+];
+const mouse = [
+  { id: 'g305', name: 'Logitech G305 Lightspeed', g: 99, wireless: true, shape: 'sym', color: 'white', price: 19000 },
+  { id: 'haste2', name: 'HyperX Pulsefire Haste 2', g: 53, wireless: false, shape: 'sym', color: 'black', rgb: true, price: 24000 },
+  { id: 'superlight2', name: 'Logitech G PRO X Superlight 2', g: 60, wireless: true, shape: 'sym', color: 'white', price: 68000 },
+  { id: 'ec2-cw', name: 'ZOWIE EC2-CW', g: 77, wireless: true, shape: 'ergo', color: 'black', price: 72000 },
+  { id: 'viper-v3', name: 'Razer Viper V3 Pro', g: 54, wireless: true, shape: 'sym', color: 'black', price: 76000 },
+  { id: 'superstrike', name: 'Logitech G PRO X2 Superstrike', g: 61, approx: true, wireless: true, shape: 'sym', color: 'black', price: 92000, shop: true },
+];
+const headset = [
+  { id: 'g435', name: 'Logitech G435 Lightspeed', wireless: true, g: 165, color: 'white', style: 'light', price: 31000 },
+  { id: 'cloud2', name: 'HyperX Cloud II', wireless: false, g: 320, color: 'black', accent: '#c3202e', style: 'cloud', price: 36000 },
+  { id: 'cloud3w', name: 'HyperX Cloud III Wireless', wireless: true, g: 330, color: 'black', accent: '#c3202e', style: 'cloud', price: 66000 },
+  { id: 'nova7', name: 'SteelSeries Arctis Nova 7', wireless: true, g: 325, color: 'black', accent: '#5a5f6e', style: 'light', price: 82000 },
+  { id: 'blackshark', name: 'Razer BlackShark V2 Pro', wireless: true, g: 320, color: 'black', accent: '#2fae4e', style: 'shark', price: 92000 },
+  { id: 'gprox2', name: 'Logitech G PRO X 2 Lightspeed', wireless: true, g: 345, color: 'white', accent: '#8d919c', style: 'cloud', price: 118000, shop: true },
+];
+const pad = [
+  { id: 'gigantus', name: 'Razer Gigantus V2 L', w: 450, d: 400, h: 3, color: 'black', ink: '#3fbf5f', price: 9000 },
+  { id: 'g640', name: 'Logitech G640', w: 460, d: 400, h: 3, color: 'black', ink: '#aeb4c6', price: 15000 },
+  { id: 'qck-xxl', name: 'SteelSeries QcK Heavy XXL', w: 900, d: 400, h: 4, color: 'black', ink: '#d6d9e4', price: 19000 },
+  { id: 'gsr-se', name: 'ZOWIE G-SR-SE', w: 470, d: 390, h: 3.5, color: 'violet', ink: '#ffffff', price: 26000, shop: true },
+  { id: 'g840', name: 'Logitech G840 XL', w: 900, d: 400, h: 3, color: 'black', ink: '#aeb4c6', price: 27000 },
+  { id: 'mat-rgb', name: 'HyperX Pulsefire Mat RGB XL', w: 900, d: 420, h: 4, color: 'black', ink: '#e8eaf2', rgb: true, price: 32000 },
+];
+
+export const DB = { cpu, board, gpu, ram, ssd, psu, cooler, case: kase, monitor, keyboard, mouse, headset, pad };
 export const byId = {};
-for (const c of CATS) for (const it of DB[c]) { it.cat = c; byId[it.id] = it; }
+for (const c of ALL) for (const it of DB[c]) { it.cat = c; byId[it.id] = it; }
 
 // Дүкеннің Instagram жинақтары: құрамы мен бағасы посттан, күні посттың күні
 export const BUILDS = [
@@ -145,7 +191,7 @@ export const BUILDS = [
     parts: { cpu: 'r9-9950x3d2', board: 'aorus-x870-ice', gpu: 'rtx5080-fe', ram: 'blade-rgb-32', ssd: 'kc3000-1', psu: 'rs1000g', cooler: 'hydroshift', case: 'o11mini' } },
   { id: 'shymkent', date: '2026-12-11', post: 'https://www.instagram.com/fps_shopp/reel/Dgzhk1ItGDS/', price: 2889000, priceDate: '2026-12-01', withSetup: true, rgb: 'violet',
     title: { ru: 'Топовый сет в Шымкент', kk: 'Шымкентке кеткен топ сет' },
-    parts: { cpu: 'r7-9850x3d', board: 'aorus-x870e', gpu: 'rtx5070ti-gps', ram: 'blade-32-6000', ssd: 'evo-plus-1', psu: 'sx850p', cooler: 'vistek360', case: 'cfv235' } },
+    parts: { cpu: 'r7-9850x3d', board: 'aorus-x870e', gpu: 'rtx5070ti-gps', ram: 'blade-32-6000', ssd: 'evo-plus-1', psu: 'sx850p', cooler: 'vistek360', case: 'cfv235', monitor: 'pg27aqwp', keyboard: 'tkl-rapid', mouse: 'superstrike', headset: 'gprox2', pad: 'gsr-se' } },
   { id: 'work', date: '2026-11-02', post: 'https://www.instagram.com/fps_shopp/p/DfPTHltjUlD/', price: 689100, rgb: 'violet',
     title: { ru: 'Для игр и для работы', kk: 'Ойынға да, жұмысқа да' },
     parts: { cpu: 'i5-14400f', board: 'asus-b760m-a-d4', gpu: 'rtx5060-dual-w', ram: 'd35-32', ssd: 'nv3-1', psu: 'ha650', cooler: 'se224', case: 'c60b' } },

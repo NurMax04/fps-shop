@@ -1,7 +1,8 @@
 // Кулерлер. Басы — процессор қақпағының ортасы, z — платадан сыртқа
-import { T, Kit, M, RGB, decal, text, roundRect, hole, poly, fan, rotor, addRotor } from './kit.js';
+import { T, Kit, M, RGB, decal, text, roundRect, hole, poly, fan, rotor, addRotor, std } from './kit.js';
+import { radLen } from './layout.js';
 const PI = Math.PI;
-const brown = new T.MeshStandardMaterial({ color: 0x5a3526, roughness: 0.6 }), beige = new T.MeshStandardMaterial({ color: 0xcdb898, roughness: 0.6 });
+const brown = std(0x5a3526, 0.6), beige = std(0xcdb898, 0.6);
 const lcdCanvas = (c, W, H, brand, white) => {
   c.fillStyle = '#06070c'; c.beginPath(); c.roundRect(0, 0, W, H, W * 0.5); c.fill();
   const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#7a3dff'); g.addColorStop(1, '#23c7ff');
@@ -9,7 +10,6 @@ const lcdCanvas = (c, W, H, brand, white) => {
   text(c, '41°', W / 2 + 1, H * 0.5, W * 0.33, '#ffffff', { align: 'center', weight: 700 });
   text(c, 'CPU', W / 2, H * 0.72, W * 0.1, '#aeb4cc', { align: 'center', weight: 600 });
 };
-export const radLen = (rad) => rad + 37;
 
 // Радиатор: ұзындығы x, ені y, желдеткіштері +z жағында
 export function radiator(k, it, p, r) {
@@ -38,7 +38,7 @@ export function buildCooler(it, ctx = {}) {
     const s = new T.Shape(); s.absarc(0, 0, R + 4, 0, PI * 2); s.holes.push(hole(R, 0, 0));
     k.plate(s, 18, M.black, [0, 0, z - 9], [0, 0, 0], 1, 48);
     for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; k.box(16, 9, 5, M.black, [Math.cos(a) * 54, Math.sin(a) * 54, 9], [0, 0, a], 1.5); k.cyl(4, 14, M.slot, [Math.cos(a) * 58, Math.sin(a) * 58, 8], 'z', 14); }
-    if (it.style === 'laminar') k.add(new T.TorusGeometry(R + 2, 1, 6, 60), new T.MeshStandardMaterial({ color: 0x2f7fe0, roughness: 0.4 }), [0, 0, z + 9]);
+    if (it.style === 'laminar') k.add(new T.TorusGeometry(R + 2, 1, 6, 60), std(0x2f7fe0, 0.4), [0, 0, z + 9]);
     addRotor(k, rotor(R * 2.1, { lit: false, n: 9, hub: 0.2 }), [0, 0, z]);
     k.mesh(decal(22, 22, (c, W) => text(c, it.style === 'laminar' ? 'intel' : 'AMD', W / 2, W / 2, 7, '#e6e8f2', { align: 'center', weight: 800 }), { px: 10 }), [0, 0, z + 8.6]);
     return k.build('cooler');
@@ -71,7 +71,7 @@ export function buildCooler(it, ctx = {}) {
         const s = roundRect(fs, fs, 10); s.holes.push(hole(fs * 0.475, 0, 0)); k.push([x, 0, fz], [0, PI / 2, 0]);
         k.plate(s, 25, beige, [0, 0, -12.5], [0, 0, 0], 0.8, 16); for (let i = 0; i < 4; i++) k.box(fs * 0.94, 3, 3, beige, [0, 0, -10], [0, 0, i * 0.785]);
         for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.box(16, 16, 26, brown, [a * (fs / 2 - 8), b * (fs / 2 - 8), 0], [0, 0, 0], 3);
-        const r = rotor(fs * 0.95, { lit: false, n: 9, hub: 0.16 }); r.traverse((o) => { if (o.isMesh) o.material = brown; }); addRotor(k, r, [0, 0, 1]); k.pop();
+        addRotor(k, rotor(fs * 0.95, { lit: false, n: 9, hub: 0.16, mat: brown }), [0, 0, 1]); k.pop();
       };
       nf(fx); if (it.fans > 1) nf(0);
     } else { fan(k, [fx, 0, fz], [0, PI / 2, 0], fo); if (it.fans > 1) fan(k, [0, 0, fz], [0, PI / 2, 0], fo); }
@@ -84,7 +84,7 @@ export function buildCooler(it, ctx = {}) {
   else {
     k.cyl(R, 34, body, [0, 0, 25], 'z', 56); k.cyl(R - 1, 6, white ? M.silver : M.gun, [0, 0, 44], 'z', 56);
     k.cyl(R, 6, body, [0, 0, 49], 'z', 56);
-    k.add(new T.TorusGeometry(R + 0.3, 1.2, 8, 72), RGB.bright, [0, 0, 44]);
+    k.ring(R + 0.3, 1.2, RGB.bright, [0, 0, 44], [0, 0, 0], 72);
     if (it.lcd) k.mesh(decal(R * 1.84, R * 1.84, (c, W, H) => lcdCanvas(c, W, H), { px: 9, glow: 1.35 }), [0, 0, 52.3]);
     else { k.add(new T.CircleGeometry(R - 4, 56), M.blackGloss, [0, 0, 52.2]); k.add(new T.RingGeometry(R - 10, R - 8, 64), RGB.bright, [0, 0, 52.4]); k.mesh(decal(40, 12, (c, W, H) => text(c, it.name.split(' ')[0], W / 2, H / 2, 7, '#eef0f8', { align: 'center', weight: 800 }), { px: 10 }), [0, 0, 52.6]); }
   }

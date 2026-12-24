@@ -30,10 +30,11 @@
 
 <main class="stage" id="stage">
   <button class="status" id="status" data-act="checks" aria-live="polite"></button>
+  <a class="zone" id="zone" href="photo.html" hidden><span data-t="photo"></span></a>
   <p class="hint" id="hint"></p>
   <div id="labels" hidden></div>
   <div class="dock">
-    <div class="seg" role="group" data-ta="view"><button data-view="0" data-t="assembled"></button><button data-view="1" data-t="apart"></button></div>
+    <div class="seg" role="group" data-ta="view"><button data-view="0" data-t="assembled"></button><button data-view="1" data-t="apart"></button><button data-view="2" data-t="setup" hidden></button></div>
     <button class="round" data-act="tl" data-ta="turn_l" title></button><button class="round" data-act="tr" data-ta="turn_r" title></button>
     <button class="lamp" data-act="light" aria-pressed="false" data-ta="light"></button>
     <div class="dots" role="group" data-ta="rgb" id="dots"></div>

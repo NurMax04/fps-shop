@@ -1,7 +1,7 @@
 // Жинақтың күйі: браузерде сақталады, сілтемемен бөлісуге болады (?b=id,id,…)
-import { CATS, byId, BUILDS } from './data.js';
+import { CATS, PERI, ALL, byId, BUILDS } from './data.js';
 const KEY = 'fps-build';
-const clean = (b) => Object.fromEntries(CATS.map((c) => [c, b?.[c] && byId[b[c]]?.cat === c ? b[c] : null]));
+const clean = (b) => Object.fromEntries(ALL.map((c) => [c, b?.[c] && byId[b[c]]?.cat === c ? b[c] : null]));
 export function load() {
   const q = new URLSearchParams(location.search), s = q.get('b'), preset = BUILDS.find((x) => x.id === q.get('preset'));
   if (preset) return clean(preset.parts);
@@ -12,5 +12,6 @@ export function load() {
 export const save = (b) => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch {} };
 export const empty = () => clean({});
 export const count = (b) => CATS.filter((c) => b[c]).length;
-export const link = (b) => new URL('build.html?b=' + CATS.map((c) => b[c]).filter(Boolean).join(','), location.href).href;
+export const extra = (b) => PERI.filter((c) => b[c]).length;
+export const link = (b) => new URL('build.html?b=' + ALL.map((c) => b[c]).filter(Boolean).join(','), location.href).href;
 export const same = (a, b) => CATS.every((c) => (a[c] || null) === (b[c] || null));
