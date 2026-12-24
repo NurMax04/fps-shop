@@ -158,12 +158,12 @@ const mouse = [
   { id: 'superstrike', name: 'Logitech G PRO X2 Superstrike', g: 61, approx: true, wireless: true, shape: 'sym', color: 'black', price: 92000, shop: true },
 ];
 const headset = [
-  { id: 'g435', name: 'Logitech G435 Lightspeed', wireless: true, g: 165, color: 'white', style: 'light', price: 31000 },
-  { id: 'cloud2', name: 'HyperX Cloud II', wireless: false, g: 320, color: 'black', accent: '#c3202e', style: 'cloud', price: 36000 },
-  { id: 'cloud3w', name: 'HyperX Cloud III Wireless', wireless: true, g: 330, color: 'black', accent: '#c3202e', style: 'cloud', price: 66000 },
-  { id: 'nova7', name: 'SteelSeries Arctis Nova 7', wireless: true, g: 325, color: 'black', accent: '#5a5f6e', style: 'light', price: 82000 },
-  { id: 'blackshark', name: 'Razer BlackShark V2 Pro', wireless: true, g: 320, color: 'black', accent: '#2fae4e', style: 'shark', price: 92000 },
-  { id: 'gprox2', name: 'Logitech G PRO X 2 Lightspeed', wireless: true, g: 345, color: 'white', accent: '#8d919c', style: 'cloud', price: 118000, shop: true },
+  { id: 'g435', name: 'Logitech G435 Lightspeed', wireless: true, g: 165, color: 'white', price: 31000 },
+  { id: 'cloud2', name: 'HyperX Cloud II', wireless: false, g: 320, color: 'black', price: 36000 },
+  { id: 'cloud3w', name: 'HyperX Cloud III Wireless', wireless: true, g: 330, color: 'black', price: 66000 },
+  { id: 'nova7', name: 'SteelSeries Arctis Nova 7', wireless: true, g: 325, color: 'black', price: 82000 },
+  { id: 'blackshark', name: 'Razer BlackShark V2 Pro', wireless: true, g: 320, color: 'black', price: 92000 },
+  { id: 'gprox2', name: 'Logitech G PRO X 2 Lightspeed', wireless: true, g: 345, color: 'white', price: 118000, shop: true },
 ];
 const pad = [
   { id: 'gigantus', name: 'Razer Gigantus V2 L', w: 450, d: 400, h: 3, color: 'black', ink: '#3fbf5f', price: 9000 },

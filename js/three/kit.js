@@ -84,7 +84,7 @@ export class Kit {
     out.box = box; return out;
   }
 }
-export function transfers(packs) { const s = new Set(); for (const p of packs) { for (const k of ['o', 'rgb', 'net', 'glass', 'dec']) if (p[k]) for (const a of Object.values(p[k])) { if (a?.buffer) s.add(a.buffer); else if (typeof ImageBitmap !== 'undefined' && a instanceof ImageBitmap) s.add(a); } for (const b of p.blades) s.add(b.m.buffer); } return [...s]; }
+export function transfers(packs) { const s = new Set(); for (const p of packs) { for (const k of ['o', 'rgb', 'net', 'glass', 'dec']) if (p[k]) for (const a of Object.values(p[k])) { if (a?.buffer) s.add(a.buffer); else if (a?.data?.buffer) s.add(a.data.buffer); else if (typeof ImageBitmap !== 'undefined' && a instanceof ImageBitmap) s.add(a); } for (const b of p.blades) s.add(b.m.buffer); } return [...s]; }
 
 // ── Пішіндер ───────────────────────────────────────────────────────────
 export function roundRect(w, h, r = 4, cx = 0, cy = 0, S = T.Shape) {

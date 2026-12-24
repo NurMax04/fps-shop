@@ -6,7 +6,9 @@ import { buildCpu, buildBoard, buildRam, buildSsd, buildPsu } from './small.js';
 import { buildGpu } from './gpu.js';
 import { buildCooler } from './cooler.js';
 import { buildCase, buildCables } from './case.js';
-import { buildMonitor, buildKeyboard, buildMouse, buildHeadset, buildPad } from './peri.js';
+import { buildMonitor, buildKeyboard, buildPad } from './peri.js';
+import { buildMouse } from './mouse.js';
+import { buildHeadset } from './headset.js';
 import { Kit, T, M } from './kit.js';
 import { MARK, LETTERS, points, W as LW, H as LH } from '../logo.js';
 // Қабырғадағы неон жазу: логотип контуры бойымен түтік, мм

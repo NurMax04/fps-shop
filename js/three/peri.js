@@ -52,33 +52,6 @@ export function buildKeyboard(it) {
   k.mesh(decal(w, d, (c) => { for (const [x, y, u, l] of o) if (l) text(c, l, 7 + (x + u / 2) * U, 7 + (y + 0.5) * U, l.length > 1 ? 3.6 : 6.4, l === 'Esc' || l === 'Enter' ? '#fff' : white ? '#3b3f52' : '#e9ebf4', { align: 'center', weight: 600 }); }, { px: 5, glow: white ? 0 : 0.35 }), [0, 21.6, 0], FLAT);
   k.pop(); return k.build();
 }
-export function buildMouse(it) {
-  const k = new Kit(), b = it.color === 'white' ? std(0xced1da, 0.42) : std(0x1a1b20, 0.5), dk = it.color === 'white' ? M.slotGrey : M.slot, L = 124, W = it.shape === 'ergo' ? 66 : 63, H = 40;
-  const top = (x, z) => { const s = 1 - Math.pow(Math.abs(x), 2.6) * 0.75 - Math.pow(Math.abs(z), 3) * 0.7; return Math.max(0, s) * (0.86 + 0.14 * Math.cos((z - 0.25) * 1.9)) + (it.shape === 'ergo' ? -x * 0.13 : 0); };
-  const g = new T.SphereGeometry(1, cfg.lite ? 26 : 40, cfg.lite ? 16 : 26), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const q = Math.pow(Math.max(1e-3, 1 - y * y), -0.18); x = Math.max(-1, Math.min(1, x * q)); z = Math.max(-1, Math.min(1, z * q)); const waist = 1 - 0.13 * Math.exp(-Math.pow((z + 0.12) * 2.6, 2)); p.setXYZ(i, ((x * W) / 2) * waist, y < 0 ? 2.5 + y * 2.5 : 2.5 + y * (H * Math.max(0.35, top(x * 0.8, z)) - 2.5), (z * L) / 2); }
-  const surf = (z) => { const u = (z * 2) / L, y0 = Math.sqrt(1 - Math.pow(Math.abs(u), 3.125)); return 2.5 + y0 * (H * Math.max(0.35, top(0, u)) - 2.5); };
-  g.computeVertexNormals(); k.add(g, b);
-  k.box(1.1, 6, 50, dk, [0, H * 0.79, -34], [-0.22, 0, 0]); k.box(9, 11, 27, dk, [0, H * 0.76, -33], [-0.2, 0, 0], 2.5); k.cyl(10.5, 6.6, it.color === 'white' ? M.slot : M.graphite, [0, H * 0.75, -34], 'x', 26);
-  for (const z of [-12, 10]) k.box(4, 6, 19, dk, [-W / 2 + 3.6, 20, z], [0, 0, 0.18], 1.6);
-  if (it.rgb) k.ring(9.8, 0.9, RGB.bright, [3.4, H * 0.75, -34], [0, PI / 2, 0], 30);
-  k.mesh(decal(26, 12, (c, w, h) => text(c, { Logitech: 'G', HyperX: 'HX', ZOWIE: 'ZOWIE', Razer: 'RAZER' }[it.name.split(' ')[0]], w / 2, h / 2, it.name.startsWith('Logitech') ? 10 : 6, it.color === 'white' ? '#6a6f84' : '#9ba1b6', { align: 'center', weight: 800, max: 24 }), { px: 9 }), [0, surf(26) + 0.3, 26], [-PI / 2 + Math.atan((surf(20) - surf(32)) / 12), 0, 0]);
-  if (!it.wireless) k.tube([[0, 9, -60], [4, 6, -90], [-20, 4, -150], [30, 3, -230]], 1.6, M.blackSoft, 20, 6);
-  return k.build();
-}
-export function buildHeadset(it) {
-  const k = new Kit(), white = it.color === 'white', b = white ? M.white : M.black, ac = it.accent ? std(it.accent, 0.4, 0.5) : M.silver, cy = 118, X = 84;
-  k.cyl(56, 7, M.black, [0, 3.5, 0], 'y', 44); k.box(14, 262, 12, M.black, [0, 134, -14], [0, 0, 0], 4); k.box(56, 9, 34, M.black, [0, 268, 0], [0, 0, 0], 4); // тірек
-  const arc = (R, r, m, z = 0, n = 34) => k.tube(Array.from({ length: 13 }, (_, i) => { const a = PI * (0.06 + 0.88 * (i / 12)); return [-Math.cos(a) * R, 196 + Math.sin(a) * (R - 2), z]; }), r, m, n, 10);
-  if (it.style === 'light') { arc(84, 7, b); arc(76, 4, M.blackSoft, 0); } else { arc(84, 4, ac, -8); arc(84, 4, ac, 8); arc(78, 10, white ? M.whiteSoft : M.blackSoft); }
-  for (const s of [-1, 1]) {
-    k.push([s * X, cy, 0], [0, 0, s * 0.06]); k.box(7, 92, 20, ac, [s * 4, 42, 0], [0, 0, 0], 3); k.push([0, 0, 0], [0, 0, 0], [1, 1.16, 1]);
-    k.cyl(40, 24, b, [s * 8, 0, 0], 'x', 44, 40); k.cyl(33, 6, it.style === 'shark' ? M.graphite : b, [s * 22, 0, 0], 'x', 44, 33); k.ring(34, 2, ac, [s * 21, 0, 0], [0, PI / 2, 0], 44); k.ring(30, 13, white ? M.slotGrey : M.rubber, [-s * 10, 0, 0], [0, PI / 2, 0], 40); k.pop();
-    k.mesh(decal(40, 24, (c, w, h) => text(c, { Logitech: 'G', HyperX: 'HX', SteelSeries: 'SS', Razer: 'R' }[it.name.split(' ')[0]], w / 2, h / 2, 17, white ? '#5b6076' : '#d5d8e4', { align: 'center', weight: 800 }), { px: 6 }), [s * 25.4, 0, 0], [0, (s * PI) / 2, 0]); k.pop();
-  }
-  k.tube([[-X - 6, cy - 26, 26], [-X + 4, cy - 58, 58], [-X + 34, cy - 78, 84]], 2.6, M.blackSoft, 18, 8); k.box(20, 9, 9, M.rubber, [-X + 42, cy - 81, 88], [0, 0.5, 0], 4);
-  return k.build();
-}
 export function buildPad(it) {
   const k = new Kit(), m = it.color === 'violet' ? std(0x3a12b8, 0.9) : std(0x17181d, 0.92);
   k.plate(roundRect(it.w, it.d, 14), it.h, m, [0, 0, 0], FLAT, 0.8, 8);

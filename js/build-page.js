@@ -110,7 +110,7 @@ function draw_() {
   $('#zone').hidden = store.count(build) < 8 || worst(list) === 'err';
   $('[data-act=light]').setAttribute('aria-pressed', day);
   $('#dots').innerHTML = ['violet', 'magenta', 'ice', 'mint', 'rainbow'].map((c) => `<button data-rgb="${c}" class="${c}" aria-pressed="${c === color}" aria-label="${t('c_' + c)}" title="${t('c_' + c)}"></button>`).join('');
-  $('#hint').textContent = t(matchMedia('(pointer: coarse)').matches ? 'drag_m' : 'drag'); labels();
+  $('#hint').textContent = t(matchMedia('(pointer: coarse)').matches ? 'drag_m' : 'drag'); labels(); ahead();
 }
 function open(c, focus = true) {
   cat = c || null; filter = 'all'; if (cat && apart) { apart = false; document.body.classList.remove('apart'); stage?.rig.setSpread(0); }
@@ -126,6 +126,14 @@ function place(s) {
   const on = s.rig.spread > 0.72; if (LB.hidden === on) LB.hidden = !on; if (!on) return; LB.classList.toggle('tight', !s.rig.wide);
   const free = { l: s.inset.l + 8, r: s.w - s.inset.r - 8 };
   for (const b of LB.children) { const c = b.dataset.cat, p = s.under(c); if (!p) { b.hidden = true; continue; } const w = b.offsetWidth / 2; b.style.transform = `translate(${Math.round(Math.max(free.l + w, Math.min(free.r - w, p.x)))}px,${Math.round(p.y)}px) translate(-50%,0)`; }
+}
+
+// ── Фотозонаға дайындық: жинақ толық болып, адам кідіргенде сахна бөлек ағында алдын ала құрылады ──
+let prepT, prepK;
+function ahead() {
+  if (!stage || (navigator.deviceMemory || 4) < 3) return; const full = !$('#zone').hidden, k = full ? JSON.stringify(build) : ''; if (k === prepK) return; prepK = k; clearTimeout(prepT);
+  import('./three/pack.js').then(({ prep }) => { prep(null); if (full) prepT = setTimeout(() => prep({ ids: build }), 2200); });
+  if (full && !document.head.querySelector('[href="photo.html"]')) for (const [h, as] of [['photo.html', ''], ['css/photo.css', 'style'], ['js/photo-page.js', 'script'], ['js/three/trace.js', 'script'], ['js/three/photo-build.js', 'script']]) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: h, as }));
 }
 
 // ── Терезелер мен батырмалар ───────────────────────────────────────────
@@ -167,6 +175,7 @@ addEventListener('click', async (e) => {
     case 'link': return toast((await copy(store.link(build))) ? t('link_copied') : t('copy_fail'));
   }
 });
+for (const n of ['click', 'auxclick']) addEventListener(n, (e) => { if (e.target.closest('a[href="photo.html"]')) store.save(build); }, true); // сілтемемен ашылған жинақ та фотозонаға жетсін
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (document.body.classList.contains('sheet')) sheet(false); else if (cat) open(null); } });
 onLang(() => draw_()); draw_(); paint();
@@ -179,7 +188,7 @@ try {
   stage = new Stage($('#scene'), { onPick: (c) => open(c, false), onFrame: place, onLost: () => document.body.classList.add('no3d'), head: phone.matches ? 0.5 : 1.7 });
   window.stage = stage; $('#scene').addEventListener('pointerdown', () => $('#hint').classList.add('off'), { once: true }); stage.setRgb(color, true); stage.rig.set(build, { instant: calm.matches || q.has('still') }); inset(); stage.reframe(true); addEventListener('resize', inset);
   await stage.ready(); if (cat) { stage.rig.setFocus(cat); stage.reframe(); } stage.wake();
-  document.body.classList.add('live');
+  document.body.classList.add('live'); ahead();
 } catch (err) { console.error(err); document.body.classList.add('no3d'); const p = document.createElement('p'); p.className = 'no3d-t'; p.textContent = t('no3d'); $('#stage').append(p); }
 if (q.has('auto')) openAuto();
 window.__ready = true;
