@@ -39,7 +39,7 @@ python -m http.server 8810 --directory fps-shop
 
 ## Қолданылған кітапханалар
 Three.js r188 (MIT), N8AO (CC0), Onest қарпі (OFL). 3D тәсілдері: `CloudAI-X/threejs-skills`, `cesartevisual/threejs-skills`. Трассировка осы сайтқа арнап жазылған.
-`vendor/` қайта жинау: `tools/vendor-entry.js` (three.js), `vendor-geo.js` (geo.js), `vendor-fx.js` (fx.js, `--external:three`, сосын `from"three"` орнына `from"./three.js"`) файлдарын esbuild арқылы `--bundle --minify --format=esm` параметрлерімен жинаңыз.
+`vendor/` қайта жинау: `tools/vendor-entry.js` (three.js), `vendor-geo.js` (geo.js), `vendor-fx.js` (fx.js, `--external:three`, сосын `from"three"` орнына `from"./three.js"`) файлдарын esbuild арқылы `--bundle --minify --format=esm` параметрлерімен жинаңыз. Абай болыңыз: `--external:three` ішкі `three/examples/…` жолдарын да сыртта қалдырады, сонда fx.js браузерде үнсіз жүктелмейді. Ол import-тарды алдымен нақты файл жолына ауыстырыңыз, жиналған соң fx.js ішінде `./three.js`-тен басқа `from` қалмағанын тексеріңіз.
 
 ## Тексеру
 
