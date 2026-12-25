@@ -19,7 +19,7 @@ export class Rig {
     const p = parts(build), c = p.case || this.db.case.find((x) => x.id === GHOST_CASE);
     this.p = p; this.L = layout(c, p.board, p.cooler, p.psu, p.gpu); this.caseDim = c; this.build = { ...build };
     const L = this.L, key = {
-      case: p.case && [p.case.id, L.rad?.spot, p.board?.form, p.board?.slots].join('|'), board: p.board?.id, cpu: p.cpu?.id, cooler: p.cooler && p.cooler.id + '|' + (L.rad ? L.rad.local.p.map(Math.round) : ''),
+      case: p.case && [p.case.id, L.rad?.spot, p.board?.form, p.board?.slots].join('|'), board: p.board?.id, cpu: p.cpu?.id, cooler: p.cooler && p.cooler.id + '|' + (L.rad ? L.rad.local.p.map(Math.round) : p.ram?.h || ''),
       ram: p.ram && p.ram.id + '|' + ramSlots(p.board), ssd: p.ssd?.id, gpu: p.gpu?.id, psu: p.psu?.id, cables: p.board && p.psu && [c.id, p.board.id, p.gpu?.id, p.psu.id, p.cooler?.id].join('|'), ...Object.fromEntries(PERI.map((k) => [k, p[k]?.id])),
     };
     this.home = {

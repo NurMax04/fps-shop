@@ -34,6 +34,12 @@ export function radSpots(kase, rad) {
   return Object.entries(kase.rad).filter(([, lim]) => same(lim)).map(([k]) => k);
 }
 
+// Видеокартаға қалатын орын: радиатор алдыңғы жаққа ғана сыйса, азаяды
+export const gpuRoom = (k, cooler) => (k.gpuRad && cooler?.type === 'aio' && radSpots(k, cooler.rad)[0] === 'front' ? k.gpuRad : k.gpu);
+
+// Алдыңғы желдеткіші жадтың үстінде тұрған кулер: биік жад оны көтеріп жібереді
+export const coolerTall = (c, ram) => c.h + (c.ramMax && ram ? Math.max(0, ram.h - c.ramMax) : 0);
+
 const R = {
   socket({ cpu, board }) {
     if (!cpu || !board) return;
@@ -75,6 +81,11 @@ const R = {
     const d = cooler.h - k.cooler;
     return { level: d <= 0 ? 'ok' : d <= TIGHT ? 'warn' : 'err', cats: ['cooler', 'case'], p: { a: cooler.h, b: k.cooler }, proven: proven(cooler, k) };
   },
+  tallram({ cooler, ram, case: k }) {
+    if (!cooler?.ramMax || !ram || !k || cooler.h - k.cooler > TIGHT) return;
+    const a = coolerTall(cooler, ram), d = a - k.cooler; if (a === cooler.h) return;
+    return { level: d <= 0 ? 'ok' : d <= TIGHT ? 'warn' : 'err', cats: ['cooler', 'ram', 'case'], p: { a, b: k.cooler, c: ram.h } };
+  },
   radiator({ cooler, case: k }) {
     if (!cooler || !k || cooler.type !== 'aio') return;
     const s = radSpots(k, cooler.rad);
@@ -84,6 +95,11 @@ const R = {
     if (!gpu || !k) return;
     const d = gpu.len - k.gpu;
     return { level: d <= 0 ? 'ok' : d <= TIGHT ? 'warn' : 'err', cats: ['gpu', 'case'], p: { a: gpu.len, b: k.gpu } };
+  },
+  radgpu({ gpu, cooler, case: k }) {
+    if (!gpu || !k || gpuRoom(k, cooler) === k.gpu || gpu.len > k.gpu + TIGHT) return;
+    const d = gpu.len - k.gpuRad; if (d <= 0) return;
+    return { level: d <= TIGHT ? 'warn' : 'err', cats: ['gpu', 'cooler', 'case'], p: { a: gpu.len, b: k.gpuRad } };
   },
   form({ board, case: k }) {
     if (!board || !k) return;

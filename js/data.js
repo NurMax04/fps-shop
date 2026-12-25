@@ -111,19 +111,19 @@ const cooler = [
   { id: 'se224', name: 'ID-Cooling SE-224-XTS ARGB', type: 'air', h: 151, tdp: 220, sockets: SOCK, towers: 1, fans: 1, style: 'se', color: 'black', rgb: true, price: 17500, shop: true },
   { id: 'rt620', name: 'PCCooler RT620 ARGB', type: 'air', h: 157, tdp: 265, sockets: SOCK, towers: 2, fans: 2, style: 'rt', color: 'black', rgb: true, price: 23000, shop: true },
   { id: 'ag620w', name: 'DeepCool AG620 G2 WH ARGB', type: 'air', h: 156, tdp: 260, sockets: SOCK, towers: 2, fans: 2, style: 'ag', color: 'white', rgb: true, price: 29000, shop: true },
-  { id: 'nhd15', name: 'Noctua NH-D15 G2', type: 'air', h: 168, tdp: 280, sockets: SOCK, towers: 2, fans: 2, style: 'noctua', color: 'silver', price: 82000 },
+  { id: 'nhd15', name: 'Noctua NH-D15 G2', type: 'air', h: 168, ramMax: 32, tdp: 280, sockets: SOCK, towers: 2, fans: 2, style: 'noctua', color: 'silver', price: 82000 },
   { id: 'le520', name: 'DeepCool LE520 ARGB 240', type: 'aio', rad: 240, tdp: 280, sockets: SOCK, style: 'round', color: 'black', rgb: true, price: 44000 },
   { id: 'lf3-280', name: 'Arctic Liquid Freezer III 280', type: 'aio', rad: 280, tdp: 330, sockets: ['LGA1700', 'LGA1851', 'AM4', 'AM5'], style: 'arctic', color: 'black', price: 58000 },
   { id: 'vistek360', name: 'Cougar Poseidon Vistek Pro ARGB 360', type: 'aio', rad: 360, tdp: 340, sockets: SOCK, style: 'round', lcd: true, color: 'black', rgb: true, price: 88000, shop: true },
   { id: 'hydroshift', name: 'Lian Li HydroShift II LCD-C 360CL', type: 'aio', rad: 360, tdp: 350, sockets: SOCK, style: 'lcd', lcd: true, color: 'white', rgb: true, price: 148000, shop: true },
 ];
 
-// rad: қай жерге қандай радиатор сияды. fans — зауыттан тұратын желдеткіштер
+// rad: қай жерге қандай радиатор сияды. gpuRad: радиатор алдыңғы жақта тұрғанда видеокартаға қалатын орын, мм. fans — зауыттан тұратын желдеткіштер
 const kase = [
   { id: 's900', name: 'HuntKey S900', style: 'aquarium', D: 372, W: 270, H: 375, boards: ['ITX', 'mATX'], gpu: 320, cooler: 155, rad: { top: 240, side: 240 }, psu: 180, color: 'black', fanStyle: 'infinity', fans: { side: 2, top: 2, rear: 1 }, rgb: true, price: 31000, shop: true },
   { id: 'm100a', name: 'MSI MAG Forge M100A', style: 'mesh', D: 388, W: 200, H: 423, boards: ['ITX', 'mATX'], gpu: 300, cooler: 160, rad: { top: 240, front: 240 }, psu: 180, color: 'black', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, rainbow: true, price: 30000, shop: true },
-  { id: 'c60b', name: 'Ocypus Gamma C60 BK ARGB', style: 'mesh', D: 392, W: 216, H: 463, boards: ['ITX', 'mATX', 'ATX'], gpu: 330, cooler: 165, rad: { top: 240, front: 360 }, psu: 170, color: 'black', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, price: 32000, shop: true, approx: true },
-  { id: 'c60w', name: 'Ocypus Gamma C60 WH ARGB', style: 'mesh', D: 392, W: 216, H: 463, boards: ['ITX', 'mATX', 'ATX'], gpu: 330, cooler: 165, rad: { top: 240, front: 360 }, psu: 170, color: 'white', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, price: 34000, shop: true, approx: true },
+  { id: 'c60b', name: 'Ocypus Gamma C60 BK ARGB', style: 'mesh', D: 392, W: 216, H: 463, boards: ['ITX', 'mATX', 'ATX'], gpu: 330, gpuRad: 308, cooler: 165, rad: { top: 240, front: 360 }, psu: 170, color: 'black', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, price: 32000, shop: true, approx: true },
+  { id: 'c60w', name: 'Ocypus Gamma C60 WH ARGB', style: 'mesh', D: 392, W: 216, H: 463, boards: ['ITX', 'mATX', 'ATX'], gpu: 330, gpuRad: 308, cooler: 165, rad: { top: 240, front: 360 }, psu: 170, color: 'white', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, price: 34000, shop: true, approx: true },
   { id: 'cfv235', name: 'Cougar CFV235', style: 'aquarium', D: 460, W: 235, H: 493, boards: ['ITX', 'mATX', 'ATX'], gpu: 400, cooler: 175, rad: { top: 360 }, psu: 200, single: true, color: 'black', fanStyle: 'edge', fans: { side: 3, rear: 1 }, rgb: true, price: 52000, shop: true },
   { id: 'o11mini', name: 'Lian Li O11 Dynamic Mini V2 Flow', style: 'aquarium', D: 424, W: 273, H: 400, boards: ['ITX', 'mATX', 'ATX'], gpu: 400, cooler: 160, rad: { top: 360, side: 240 }, psu: 200, color: 'white', fanStyle: 'edge', fans: { side: 2, bottom: 3, rear: 1 }, rgb: true, price: 89000, shop: true },
   { id: 'north', name: 'Fractal Design North', style: 'wood', D: 447, W: 215, H: 469, boards: ['ITX', 'mATX', 'ATX'], gpu: 355, cooler: 170, rad: { top: 240, front: 360 }, psu: 255, color: 'black', fanStyle: 'plain', fans: { front: 2 }, price: 98000 },

@@ -10,3 +10,9 @@ body.photo { background: #0E0B1E; color: #fff; height: 100dvh; display: grid; gr
   .panel { grid-area: 3 / 1; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); gap: 10px; border-radius: 18px 18px 0 0; max-height: 46dvh; } .panel h2 { display: none; } .row, .dots { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; } .row button { flex: none; min-height: 40px; font-size: 14.5px; padding: 0 12px; } .dots button { width: 40px; height: 36px; flex: none; } .dots button::before { width: 24px; height: 24px; } .state small { display: none; } .state i { margin: 6px 0 10px; } .state p { font-size: 14.5px; }
 }
 @media (max-width: 940px) and (max-height: 700px) { .panel .f { display: none; } }
+.photo .back span { white-space: nowrap; } @media (max-width: 350px) { .photo header { gap: 8px; } .photo h1 { font-size: 16px; } .photo .back { padding: 0 9px 0 5px; font-size: 13.5px; } }
+/* Телефон көлденең: сурет сол жақта, батырмалар оң жақта */
+@media (max-width: 940px) and (max-height: 500px) and (orientation: landscape) {
+  body.photo { grid-template: 44px 1fr / 1fr min(46%, 380px); } .photo header { grid-area: 1 / 1; } #room { grid-area: 2 / 1; margin: 0 8px 8px; } .panel { grid-area: 1 / 2 / 3 / 3; max-height: none; border-radius: 18px 0 0 18px; } .panel .f { display: block; } .photo .back { min-height: 34px; }
+}
+@media (max-width: 400px) { .photo .langs button[aria-pressed=true] { display: none; } .photo .langs button { opacity: 1; background: rgba(255,255,255,.18); } }

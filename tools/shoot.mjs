@@ -39,6 +39,8 @@ await Promise.all(jobs.map(async (j, ji) => {
   }
   for (const s of j.steps || []) {
     if (s.eval) { const v = await ev(s.eval); if (v !== undefined && !s.quiet) console.log(`[${ji}]`, typeof v === 'string' ? v : JSON.stringify(v)); }
+    if (s.size) { await send('Emulation.setDeviceMetricsOverride', { width: s.size[0], height: s.size[1], deviceScaleFactor: s.size[2] || j.dpr || 1, mobile: !!j.mobile }); await sleep(350); }
+    if (s.go) { await send('Page.navigate', { url: s.go }); await sleep(300); for (let i = 0; i < 80 && !(await ev('window.__ready===true')); i++) await sleep(100); }
     if (s.save) { const v = await ev(s.save.expr); writeFileSync(s.save.file, Buffer.from(String(v).split(',')[1], 'base64')); }
     if (s.saveAll) { const v = JSON.parse(await ev(s.saveAll)); for (const [f, u] of Object.entries(v)) writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); console.log(`[${ji}] сақталды`, Object.keys(v).length); }
     if (s.until) for (let i = 0; i < 260 && !(await ev(s.until)); i++) await sleep(200);

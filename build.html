@@ -12,29 +12,29 @@
 <link rel="modulepreload" href="vendor/three.js">
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/build.css">
 </head>
-<body class="build">
+<body class="build" data-title="tt_build">
 <canvas id="scene" aria-hidden="true"></canvas>
 <header class="top" data-header></header>
 
 <aside class="list" id="list" aria-labelledby="list-h">
-  <div class="list-head"><h1 id="list-h" data-t="my_build"></h1><button class="sheet-x" data-act="sheet" data-ta="close"></button></div>
-  <div class="list-tools"><button data-act="auto" data-t="auto"></button><button data-act="clear" data-t="clear"></button></div>
+  <div class="list-head"><h1 id="list-h" data-t="my_build">Ваша сборка</h1><button class="sheet-x" data-act="sheet" data-ta="close"></button></div>
+  <div class="list-tools"><button data-act="auto" data-t="auto">Подобрать под бюджет</button><button data-act="clear" data-t="clear">Очистить</button></div>
   <ol id="slots"></ol>
   <div class="sum">
-    <p class="sum-row"><span data-t="total"></span> <b id="total"></b></p>
-    <p class="sum-note" data-t="total_note"></p>
-    <a class="btn white" id="send" target="_blank" rel="noopener" data-t="send"></a>
-    <div class="sum-links"><button data-act="copy" data-t="copy"></button><button data-act="link" data-t="share"></button></div>
+    <p class="sum-row"><span data-t="total">Итого</span> <b id="total"></b></p>
+    <p class="sum-note" data-t="total_note">Цены ориентировочные, точную назовёт магазин</p>
+    <a class="btn white" id="send" target="_blank" rel="noopener" data-t="send">Отправить в WhatsApp</a>
+    <div class="sum-links"><button data-act="copy" data-t="copy">Скопировать список</button><button data-act="link" data-t="share">Ссылка на сборку</button></div>
   </div>
 </aside>
 
 <main class="stage" id="stage">
   <button class="status" id="status" data-act="checks" aria-live="polite"></button>
-  <a class="zone" id="zone" href="photo.html" hidden><span data-t="photo"></span></a>
+  <a class="zone" id="zone" href="photo.html" hidden><span data-t="photo">Фотозона</span></a>
   <p class="hint" id="hint"></p>
   <div id="labels" hidden></div>
   <div class="dock">
-    <div class="seg" role="group" data-ta="view"><button data-view="0" data-t="assembled"></button><button data-view="1" data-t="apart"></button><button data-view="2" data-t="setup" hidden></button></div>
+    <div class="seg" role="group" data-ta="view"><button data-view="0" data-t="assembled">Собран</button><button data-view="1" data-t="apart">Разобран</button><button data-view="2" data-t="setup" hidden>Сетап</button></div>
     <button class="round" data-act="tl" data-ta="turn_l" title></button><button class="round" data-act="tr" data-ta="turn_r" title></button>
     <button class="lamp" data-act="light" aria-pressed="false" data-ta="light"></button>
     <div class="dots" role="group" data-ta="rgb" id="dots"></div>
@@ -44,7 +44,7 @@
 <nav class="tabs" id="tabs"></nav>
 <section class="pick" id="pick" tabindex="-1"></section>
 
-<div class="bar"><div><span data-t="total"></span><b id="total2"></b></div><button class="btn white" data-act="sheet" data-t="open_list"></button></div>
+<div class="bar"><div><span data-t="total">Итого</span><b id="total2"></b></div><button class="btn white" data-act="sheet" data-t="open_list">Состав сборки</button></div>
 
 <dialog id="auto" aria-labelledby="auto-h"><form method="dialog" id="auto-f"></form></dialog>
 <script type="module" src="js/build-page.js"></script>

@@ -25,7 +25,7 @@ export async function buildPart(cat, ids, solo = false) {
   const p = parts(ids), it = p[cat], L = solo && cat === 'case' ? layout(it, byId[SOLO_BOARD(it)], null, null, null) : layoutOf(p);
   const r = await {
     cpu: () => buildCpu(it), board: () => buildBoard(it), ssd: () => buildSsd(it), psu: () => buildPsu(it), gpu: () => buildGpu(it), ram: () => (solo ? buildRam(it) : buildRam(it, ramSlots(p.board))),
-    cooler: () => buildCooler(it, L.rad && !solo ? { rad: L.rad.local } : {}), case: () => buildCase(it, L), cables: () => buildCables(p.case || byId.m100a, L, p),
+    cooler: () => buildCooler(it, L.rad && !solo ? { rad: L.rad.local } : solo ? {} : { ram: p.ram?.h }), case: () => buildCase(it, L), cables: () => buildCables(p.case || byId.m100a, L, p),
     monitor: () => buildMonitor(it), keyboard: () => buildKeyboard(it), mouse: () => buildMouse(it), headset: () => buildHeadset(it), pad: () => buildPad(it),
   }[cat]();
   return Array.isArray(r) ? r : [r];

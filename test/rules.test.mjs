@@ -43,6 +43,14 @@ test('ATX тақта mATX корпусқа, 360 радиатор кішкент�
   assert.deepEqual(radSpots(byId.m100a, 360), []);
   assert.equal(fit({ case: 'm100a' }, byId.vistek360).level, 'err');
 });
+test('360 радиатор C60 корпусында алдыға тұрады да, ұзын видеокартаға орын қалдырмайды', () => {
+  const b = { case: 'c60b', cooler: 'vistek360', gpu: 'rtx5070ti-gps' }, lv = (x) => check(x).find((c) => c.code === 'radgpu')?.level;
+  assert.equal(lv(b), 'err'); assert.equal(lv({ ...b, cooler: 'le520' }), undefined); assert.equal(lv({ ...b, gpu: 'rtx5060-inf2' }), undefined); assert.equal(lv({ ...b, case: 'o11mini' }), undefined);
+});
+test('Noctua D15 биік жадпен көтеріледі', () => {
+  const b = { cooler: 'nhd15', ram: 'trident-64', case: 'ch160' }, lv = (x) => check(x).find((c) => c.code === 'tallram')?.level;
+  assert.equal(lv(b), 'err'); assert.equal(lv({ ...b, ram: 'blade-32-6000' }), 'ok'); assert.equal(lv({ ...b, cooler: 'ag400' }), undefined);
+});
 test('әлсіз блок: 5080 пен 500 Вт тыйым', () => {
   assert.equal(fit({ cpu: 'r7-9800x3d', gpu: 'rtx5080-fe' }, byId.pf500).level, 'err');
 });

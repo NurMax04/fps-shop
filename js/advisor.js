@@ -12,7 +12,7 @@ const ORDER = ['board', 'cpu', 'ram', 'cooler', 'case', 'psu', 'gpu', 'ssd'];
 // Кіші бөлшек үлкенін ауыстырмайды: кулер үшін процессорды, блок үшін видеокартаны алмастыру ақылға сыймайды.
 const MAY = {
   cpu: ['board', 'ram', 'cooler', 'case', 'psu'], board: ['cpu', 'ram', 'cooler', 'case', 'psu'], ram: ['board', 'cpu', 'cooler', 'case'],
-  gpu: ['psu', 'case', 'cooler', 'board'], case: ['board', 'cooler', 'psu'], cooler: ['case', 'board'], psu: ['case'], ssd: [],
+  gpu: ['psu', 'case', 'cooler', 'board'], case: ['board', 'cooler', 'psu'], cooler: ['case', 'board', 'ram'], psu: ['case'], ssd: [],
 };
 const hardErr = (b) => check(b).filter((x) => x.level === 'err' && !x.soft);
 const memo = new Map(); // тізім қайта салынғанда сол есеп қайталанбасын

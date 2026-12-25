@@ -2,7 +2,7 @@
 import { byId, PERI, BUILDS } from './data.js';
 import { t, onLang, paint, setLang } from './i18n.js';
 import * as store from './store.js';
-import { I, toast } from './ui.js';
+import { I, toast, revive } from './ui.js';
 const line = []; // видеокартаға берілген, әлі бітпеген жұмыстар
 const mark = (n) => performance.mark('ph:' + n);
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), COL = { violet: [0.34, 0.05, 1], magenta: [1, 0.08, 0.55], ice: [0.1, 0.55, 1], mint: [0.04, 0.9, 0.55], rainbow: null }, FORMAT = { post: [4, 5], story: [9, 16], sq: [1, 1], wide: [16, 9] };
@@ -86,7 +86,7 @@ try {
   if (!store.count(build)) fail('z_empty'); else {
     fitFrame(); const [A, B, C] = await Promise.all([import('./three/trace.js'), import('./three/pack.js'), import('./wood.js')]); LITE = B.LITE; mark('modules');
     const scene = B.scene({ type: 'photo', ids: build, yaw: B.YAW }, (x) => { prog = x; state(); }, (o) => { if (!tr) return; tr.put(o); dirty = true; go(); }, () => tr?.clear()); scene.catch(() => {}); // бөлшектер worker-де құрылады, дайын болған сайын кадрға қосылады
-    tr = window.tracer = new A.Tracer($('#shot')); $('#shot').addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); tr = null; fail('z_fail'); });
+    tr = window.tracer = new A.Tracer($('#shot')); $('#shot').addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); raf = 1; $('#msg').textContent = t('z_l2'); $('#veil').classList.remove('off'); }); revive($('#shot'), { failed: () => { tr = null; fail('z_fail'); } });
     if (!tr.r.extensions.has('EXT_color_buffer_float') && !tr.r.extensions.has('EXT_color_buffer_half_float')) throw Error('float target');
     paintRgb(); tr.set = st.set; tr.room(C.woodCanvas(LITE ? 512 : 1024)); mark('room'); shape(); cancelAnimationFrame(raf); raf = 0; controls(); addEventListener('resize', fitFrame); const heavy = tr.heavy();
     const d = await scene; mark(d.hit ? 'scene-hit' : 'scene'); tr.tree(d); prog = 0.95; state(); await soon(20000, heavy); mark('compiled'); phase = 'small'; tr.reset(); go();

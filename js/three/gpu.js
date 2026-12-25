@@ -80,11 +80,11 @@ export function buildGpu(it) {
   if (it.plug === '16') { k.box(25, 14, 11.4, M.chip, [px, H - 6.6, pz], [0, 0, 0], 1); k.box(21.4, 1, 7.6, M.rubber, [px, H + 0.2, pz]); }
   else if (it.plug !== 'none') for (let i = 0; i < (it.plug === '2x8' ? 2 : 1); i++) { k.box(21, 14, 12, M.chip, [px + i * 22, H - 6.6, pz], [0, 0, 0], 1); k.box(17.4, 1, 8.6, M.rubber, [px + i * 22, H + 0.2, pz]); }
   // Кронштейн мен порттар
-  const bw = Math.max(38, Math.ceil(W / 20) * 20 - 2);
+  const bw = W < 56 ? 38 : 58; // екі не үш слот
   const B = roundRect(bw, 116, 1.5, bw / 2 - 5, 52); for (const [i, v] of [18, 40, 62, 84].entries()) B.holes.push(roundRect(i === 3 ? 7 : 7.5, 16, 0.8, 7, v, T.Path));
   k.plate(B, 1.2, M.steel, [-1.4, 0, 0], [0, -PI / 2, 0]);
   k.pop();
   return k.build('gpu');
 }
 // Қуат ұясының орны: x — картаның бойымен, z — артқы пластинадан төмен
-export const gpuPlug = (it) => ({ x: it.len > 280 ? 178 : Math.min(150, it.len - 46), z: 7.4 });
+export const gpuPlug = (it) => ({ x: it.len > 250 ? 178 : Math.min(150, it.len - 46), z: 7.4 });

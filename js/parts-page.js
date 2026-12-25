@@ -23,4 +23,4 @@ addEventListener('click', (e) => {
   if (build[it.cat] === it.id) return commit({ ...build, [it.cat]: null }, t('done_rm', { p: it.name })); const f = fit(build, it); if (f.level !== 'err') return commit({ ...build, [it.cat]: it.id }, t('done_put', { p: it.name }));
   const r = swapFor(build, it); if (r) askSwap(build, it, r, (n) => commit(n, t('swapped'))); else toast(checkText(f.list.find((x) => x.level === 'err')) + '. ' + t('noswap'));
 });
-$('#only').addEventListener('change', (e) => { only = e.target.checked; draw(); }); onLang(draw); draw(); paint(); if (open.size) document.getElementById([...open][0]).scrollIntoView(); window.__ready = true;
+store.onReturn((b) => { build = b; draw(); }); $('#only').addEventListener('change', (e) => { only = e.target.checked; draw(); }); onLang(draw); draw(); paint(); if (open.size) document.getElementById([...open][0]).scrollIntoView(); window.__ready = true;

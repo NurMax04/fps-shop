@@ -64,17 +64,17 @@ export function buildCooler(it, ctx = {}) {
       if (it.style === 'rt') k.box(3, fw - 24, 1.2, RGB.mid, [x, 0, H - 2.4]);
       if (it.style !== 'ag') k.mesh(decal(60, 14, (c, W, h) => text(c, it.name.split(' ')[0], W / 2, h / 2, 9, ink, { align: 'center', weight: 800, max: W - 4 }), { px: 8 }), [x + (it.style === 'rt' ? 11 : 0), 0, H - 2], [0, 0, PI / 2]);
     }
-    const fz = Math.max(z0 + fs / 2 - 8, H - fs / 2 - (noc ? 6 : 1)), fx = xs[xs.length - 1] + fd / 2 + 13.5;
+    const f0 = H - fs / 2 - (noc ? 0 : 1), fz = f0 + (two && ctx.ram ? Math.max(0, ctx.ram + 5 - (8.6 + f0 - fs / 2)) : 0), fx = xs[xs.length - 1] + fd / 2 + 13.5;
     const fo = { size: fs, color: it.color === 'white' ? 'white' : 'black', lit: !!it.rgb, style: 'blades' };
     if (noc) {
-      const nf = (x) => {
+      const nf = (x, fz) => {
         const s = roundRect(fs, fs, 10); s.holes.push(hole(fs * 0.475, 0, 0)); k.push([x, 0, fz], [0, PI / 2, 0]);
         k.plate(s, 25, beige, [0, 0, -12.5], [0, 0, 0], 0.8, 16); for (let i = 0; i < 4; i++) k.box(fs * 0.94, 3, 3, beige, [0, 0, -10], [0, 0, i * 0.785]);
         for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) k.box(16, 16, 26, brown, [a * (fs / 2 - 8), b * (fs / 2 - 8), 0], [0, 0, 0], 3);
         addRotor(k, rotor(fs * 0.95, { lit: false, n: 9, hub: 0.16, mat: brown }), [0, 0, 1]); k.pop();
       };
-      nf(fx); if (it.fans > 1) nf(0);
-    } else { fan(k, [fx, 0, fz], [0, PI / 2, 0], fo); if (it.fans > 1) fan(k, [0, 0, fz], [0, PI / 2, 0], fo); }
+      nf(fx, fz); if (it.fans > 1) nf(0, f0);
+    } else { fan(k, [fx, 0, fz], [0, PI / 2, 0], fo); if (it.fans > 1) fan(k, [0, 0, f0], [0, PI / 2, 0], fo); }
     return k.build('cooler');
   }
   // Сұйық салқындату: помпа + радиатор
@@ -94,12 +94,12 @@ export function buildCooler(it, ctx = {}) {
   const L = radLen(it.rad), m = new T.Matrix4().compose(new T.Vector3(...rad.p), new T.Quaternion().setFromEuler(new T.Euler(...rad.r)), new T.Vector3(1, 1, 1));
   const tm = white ? M.white : M.rubber, s = rad.end;
   for (const d of [-1, 1]) {
-    const a = new T.Vector3(s * (R - 6), d * 12, 24), e = new T.Vector3(s * (L / 2 - 10), d * 17, ctx.rad ? 8 : -20).applyMatrix4(m);
+    const a = new T.Vector3(s * (R - 6), d * 12, 34), e = new T.Vector3(s * (L / 2 - 10), d * 17, ctx.rad ? 8 : -20).applyMatrix4(m);
     const e2 = new T.Vector3(s * (L / 2 - 10), d * 17, ctx.rad ? 42 : 4).applyMatrix4(m);
-    const mid1 = new T.Vector3(s * (R + 34), d * 12, 32 + d * 2);
+    const up1 = new T.Vector3(s * (R + 8), d * 12, 41), up2 = new T.Vector3(s * (R + 18), d * 12.5, 53), mid1 = new T.Vector3(s * (R + 46), d * 13, 58 + d * 2); // түтік жад тақталарының үстінен өтеді
     const mid2 = a.clone().lerp(e2, 0.62).add(new T.Vector3(s * 26, 0, 22));
-    k.tube([a, mid1, mid2, e2, e].map((v) => v.toArray()), 6, tm, 48, 12, 0.5);
-    k.cyl(7, 10, white ? M.silver : M.gun, [s * (R + 2), d * 12, 24], 'x', 16);
+    k.tube([a, up1, up2, mid1, mid2, e2, e].map((v) => v.toArray()), 6, tm, 48, 12, 0.5);
+    k.cyl(7, 10, white ? M.silver : M.gun, [s * (R + 1), d * 12, 35], 'x', 16);
   }
   return k.build('cooler');
 }

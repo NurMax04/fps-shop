@@ -69,3 +69,11 @@ export function askSwap(build, it, r, ok) {
   d.querySelector('[data-go]').onclick = () => { d.close(); ok(r.build); }; d.querySelector('[data-no]').onclick = () => d.close();
   d.showModal();
 }
+
+// Телефон 3D-ні жадтан шығарып жіберсе (қосымша фонда тұрғанда жиі болады), бет өзі қайта ашылады. Қатарынан үш реттен артық емес
+export function revive(canvas, { before, failed }) {
+  const N = 'fps-gl', left = () => { try { return 3 - (+sessionStorage.getItem(N) || 0); } catch { return 0; } }; let done = false;
+  const again = () => { if (done) return; if (document.hidden) return addEventListener('visibilitychange', again, { once: true }); done = true; try { sessionStorage.setItem(N, 4 - left()); } catch {} before?.(); location.reload(); };
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (left() <= 0) return failed(); canvas.addEventListener('webglcontextrestored', again, { once: true }); setTimeout(again, 2500); });
+  setTimeout(() => { try { sessionStorage.removeItem(N); } catch {} }, 60000);
+}

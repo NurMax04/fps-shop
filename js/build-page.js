@@ -1,9 +1,9 @@
 import { CATS, PERI, ALL, DB, byId, BUILDS } from './data.js';
-import { check, fit, parts, draw, psuNeed, proven, worst } from './rules.js';
+import { check, fit, parts, draw, psuNeed, proven, worst, gpuRoom, coolerTall } from './rules.js';
 import { total, swapFor, advise, autoBuild, fps } from './advisor.js';
 import { t, money, onLang, paint, lang } from './i18n.js';
 import * as store from './store.js';
-import { I, img, nm, spec, checkText, message, wa, header, toast, copy, askSwap } from './ui.js';
+import { I, img, nm, spec, checkText, message, wa, header, toast, copy, askSwap, revive } from './ui.js';
 
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search);
 const phone = matchMedia('(max-width: 940px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,7 +43,7 @@ function drawList(list) {
   $('#slots').innerHTML = CATS.map(row).join('') + `<li class="grp"><span>${t('peri')}</span><small>${t('peri_opt')}</small></li>` + PERI.map(row).join('');
   const s = money(total(build)); $('#total').textContent = s; $('#total2').textContent = s;
   const n = store.count(build) + store.extra(build); $('#send').href = wa(message(build)); $('#send').toggleAttribute('hidden', !n); $('.sum-links').hidden = !n; $('[data-act=clear]').disabled = !n;
-  $('#tabs').innerHTML = `<button data-cat="" ${cat ? '' : 'aria-current="true"'}><span class="th st ${worst(list)}">${I[worst(list)]}</span>${t('checks')}</button>` + ALL.map((c) => `<button data-cat="${c}" ${c === cat ? 'aria-current="true"' : ''}><span class="th">${build[c] ? img(byId[build[c]]) : '<i>+</i>'}</span>${t(c + '_s')}${bad.has(c) ? `<em class="err"></em>` : ''}</button>`).join('');
+  $('#tabs').innerHTML = `<button data-cat="" ${cat ? '' : 'aria-current="true"'}><span class="th st ${store.count(build) ? worst(list) : ''}">${store.count(build) ? I[worst(list)] : I.bulb}</span>${t('checks')}</button>` + ALL.map((c) => `<button data-cat="${c}" ${c === cat ? 'aria-current="true"' : ''}><span class="th">${build[c] ? img(byId[build[c]]) : '<i>+</i>'}</span>${t(c + '_s')}${bad.has(c) ? `<em class="err"></em>` : ''}</button>`).join('');
 }
 function drawStatus(list) {
   const e = list.filter((c) => c.level === 'err' && !c.soft).length, w = list.filter((c) => c.level === 'warn' || c.soft && c.level === 'err').length, n = CATS.filter((c) => !build[c] && !(c === 'gpu' && byId[build.cpu]?.igpu)).length;
@@ -58,8 +58,8 @@ function viewChecks(list) {
   const p = parts(build), rank = { err: 0, warn: 1, ok: 2 }, miss = CATS.filter((c) => !build[c]), lv = (code) => list.find((x) => x.code === code)?.level || 'ok';
   const rows = [...list].sort((a, b) => rank[a.level] - rank[b.level]).map((c) => `<li class="${c.level}">${I[c.level]}<span>${checkText(c)}${c.proven ? `<small>${t('proven')}</small>` : ''}</span></li>`).join('');
   let m = '';
-  if (p.gpu && p.case) m += meter(t('m_gpu'), p.gpu.len, p.case.gpu, t('mm', { a: p.gpu.len, b: p.case.gpu }), lv('gpulen'));
-  if (p.cooler && p.cooler.type !== 'aio' && p.case) m += meter(t('m_cool'), p.cooler.h, p.case.cooler, t('mm', { a: p.cooler.h, b: p.case.cooler }), lv('tall'));
+  if (p.gpu && p.case) { const room = gpuRoom(p.case, p.cooler); m += meter(t('m_gpu'), p.gpu.len, room, t('mm', { a: p.gpu.len, b: room }), room === p.case.gpu ? lv('gpulen') : lv('radgpu')); }
+  if (p.cooler && p.cooler.type !== 'aio' && p.case) { const h = coolerTall(p.cooler, p.ram); m += meter(t('m_cool'), h, p.case.cooler, t('mm', { a: h, b: p.case.cooler }), h > p.cooler.h ? lv('tallram') : lv('tall')); }
   if (p.psu && (p.cpu || p.gpu)) m += meter(t('m_pow'), draw(p), p.psu.w, t('watt', { a: draw(p), b: p.psu.w }), lv('power'));
   const f = fps(build, res), top = 700, done = !miss.length && worst(list) !== 'err';
   if (!store.count(build)) return `<h2>${t('start_t')}</h2><div class="start"><button data-cat="cpu"><b>${t('start_0')}</b><span>${t('start_0d')}</span></button><button data-act="auto"><b>${t('auto')}</b><span>${t('start_1d')}</span></button></div><h3>${t('start_2')}</h3><div class="pre">${BUILDS.map((x) => `<button data-pre="${x.id}"><img src="img/builds/${x.id}.webp" alt="" width="360" height="450" loading="lazy" decoding="async"><b>${x.title[lang]}</b><span>${byId[x.parts.cpu].mark}, ${byId[x.parts.gpu].chip}</span></button>`).join('')}</div>`;
@@ -178,20 +178,23 @@ addEventListener('click', async (e) => {
     case 'link': return toast((await copy(store.link(build))) ? t('link_copied') : t('copy_fail'));
   }
 });
-for (const n of ['click', 'auxclick']) addEventListener(n, (e) => { if (e.target.closest('a[href^="photo.html"]')) store.save(build); }, true); // сілтемемен ашылған жинақ та фотозонаға жетсін
+// Сайттың басқа бетіне өтерде жинақ сақталады: сілтемемен ашылғаны да каталог пен фотозонаға жетеді, «артқа» қайтқанда өзгерісімен шығады
+for (const n of ['click', 'auxclick']) addEventListener(n, (e) => { const a = e.target.closest('a[href]'); if (a && a.host === location.host && a.target !== '_blank') { store.save(build); if (n === 'click') history.replaceState(null, '', location.pathname); } }, true);
+store.onReturn((b) => { build = b; stage?.rig.set(build); stage?.reframe(); draw_(); });
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (document.body.classList.contains('sheet')) sheet(false); else if (cat) open(null); } });
 onLang(() => draw_()); draw_(); paint();
 
 // ── 3D ─────────────────────────────────────────────────────────────────
+const no3d = () => { document.body.classList.add('no3d'); const p = document.createElement('p'); p.className = 'no3d-t'; p.textContent = t('no3d'); $('#stage').append(p); };
 const inset = () => stage && stage.setInset(phone.matches ? { l: 0, r: 0, t: 4, b: 56 } : { l: $('.list').offsetWidth, r: $('#pick').offsetWidth, t: 64, b: 128 });
 try {
   const { Stage } = await import('./three/stage.js');
   await new Promise((r) => setTimeout(r)); // алдымен тізім көрінсін
-  stage = new Stage($('#scene'), { onPick: (c) => open(c, false), onFrame: place, onLost: () => document.body.classList.add('no3d'), head: phone.matches ? 0.5 : 1.7 });
-  window.stage = stage; $('#scene').addEventListener('pointerdown', () => $('#hint').classList.add('off'), { once: true }); stage.setRgb(color, true); stage.rig.set(build, { instant: calm.matches || q.has('still') }); inset(); stage.reframe(true); addEventListener('resize', inset);
+  stage = new Stage($('#scene'), { onPick: (c) => open(c, false), onFrame: place, head: phone.matches ? 0.5 : 1.7 });
+  window.stage = stage; revive($('#scene'), { before: () => store.save(build), failed: () => no3d() }); $('#scene').addEventListener('pointerdown', () => $('#hint').classList.add('off'), { once: true }); stage.setRgb(color, true); stage.rig.set(build, { instant: calm.matches || q.has('still') }); inset(); stage.reframe(true); addEventListener('resize', inset);
   await stage.ready(); if (cat) { stage.rig.setFocus(cat); stage.reframe(); } stage.wake();
   document.body.classList.add('live'); ahead();
-} catch (err) { console.error(err); document.body.classList.add('no3d'); const p = document.createElement('p'); p.className = 'no3d-t'; p.textContent = t('no3d'); $('#stage').append(p); }
+} catch (err) { console.error(err); no3d(); }
 if (q.has('auto')) openAuto();
 window.__ready = true;

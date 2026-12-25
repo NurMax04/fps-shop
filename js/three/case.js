@@ -4,7 +4,10 @@ import { gpuPlug } from './gpu.js';
 const PI = Math.PI;
 // Видеокарта кабелі кіретін тесік: корпуста орны тұрақты, картаның үстіңгі жағынан сәл жоғары
 // Бүйір желдеткіші не қуат блогы сол жерге түссе, тесік солардың алдына, плата шетіне ауысады
-const gpuHole = (L, c) => { const x = Math.min(L.bx + 258, L.in1 - 18), s = c.fans.side && L.dual ? L.x1 - L.bezel - 12 - 60 - 64 - 17 : L.cube ? L.x1 - 101 - 17 : 1e3; return { x: s < x && s > L.bx + L.m.w + 16 ? s : x, y: L.by + L.m.pcie[1] + 13 }; };
+const gpuHole = (L, c) => { const x = Math.min(L.bx + 258, L.in1 - 18), s = c.fans.side && L.dual ? L.x1 - L.bezel - 12 - 60 - 64 - 17 : L.cube ? L.x1 - 93 - 17 : 1e3; return { x: s < x && s > L.bx + L.m.w + 16 ? s : x, y: L.by + L.m.pcie[1] + 13 }; };
+
+// Тар қос камералы корпус (S900): бүйір желдеткіш плата шетіне жақын. Ол тереңірек тұрады, кабельдер платаның шетінен айналып, артына кіреді
+const deep = (c, L) => !!c.fans.side && L.dual && L.x1 - L.bezel - 12 - 120 < L.x0 + 278, wrap = (c, L) => deep(c, L) && L.m.w > 200;
 
 export function buildCase(c, L) {
   const white = c.color === 'white', b = tone(c.color), soft = toneSoft(c.color), net = white ? MESH.white : MESH.black;
@@ -32,16 +35,16 @@ export function buildCase(c, L) {
   k.box(D - 4, Hi - 6, 2, b, [0, yc, -W / 2 + 1], [0, 0, 0], 0.6);
   const tr = roundRect(D - bezel - 4, Hi - 8, 2, -bezel / 2, yc), gx = L.bx + m.w + 14;
   const gm = [];
-  const gh2 = gpuHole(L, c); if (gx + 10 < x1 - bezel) { tr.holes.push(roundRect(15, 50, 7, gx, by - 88, T.Path)); gm.push([gx, by - 88, 15, 50]); } tr.holes.push(roundRect(30, 26, 7, gh2.x, gh2.y, T.Path)); gm.push([gh2.x, gh2.y, 30, 26]);
+  const gh2 = gpuHole(L, c); if (!wrap(c, L)) { if (gx + 10 < x1 - bezel) { tr.holes.push(roundRect(15, 50, 7, gx, by - 88, T.Path)); gm.push([gx, by - 88, 15, 50]); } tr.holes.push(roundRect(30, 26, 7, gh2.x, gh2.y, T.Path)); gm.push([gh2.x, gh2.y, 30, 26]); }
   const side = c.fans.side || 0, fs = 120;
   const sideX = x1 - bezel - 12 - fs / 2, sideY = (i) => L.floor + 10 + fs / 2 + i * (fs + 1);
-  if (side && L.dual) { tr.holes.push(roundRect(fs + 4, side * (fs + 1) + 4, 4, sideX, L.floor + 10 + (side * (fs + 1)) / 2, T.Path)); }
+  if (side) { tr.holes.push(roundRect(fs + 4, side * (fs + 1) + 4, 4, sideX, L.floor + 10 + (side * (fs + 1)) / 2, T.Path)); }
   k.plate(tr, 2, soft, [0, 0, tray - 2]);
   gm.forEach(([x, y, w, h]) => k.box(w - 2, h - 3, 1.5, M.rubber, [x, y, tray - 0.6], [0, 0, 0], 0.7));
   // Желдеткіштер
   const fo = { color: c.color, lit: !!c.rgb, style: { infinity: 'edge', edge: 'edge', blades: 'blades', plain: 'blades' }[c.fanStyle] };
   const rad = L.rad?.spot;
-  if (side && rad !== 'side') for (let i = 0; i < side; i++) fan(k, [sideX, sideY(i), L.dual ? tray - 8 : tray + 14], [0, 0, 0], fo);
+  if (side && rad !== 'side') for (let i = 0; i < side; i++) fan(k, [sideX, sideY(i), deep(c, L) ? tray - 27 : L.dual ? tray - 8 : tray - 1], [0, 0, 0], fo);
   if (c.fans.rear) fan(k, [x0 + 15, fr.y, fr.z], [0, PI / 2, 0], fo);
   if (c.fans.top && rad !== 'top') for (let i = 0; i < c.fans.top; i++) fan(k, [-26 + i * 122 - (c.fans.top - 1) * 32, H - 18, glass - 68], [PI / 2, 0, 0], fo);
   if (c.fans.bottom) for (let i = 0; i < c.fans.bottom; i++) fan(k, [x0 + 28 + 60 + i * 121, base + 17, glass - 70], [-PI / 2, 0, 0], fo);
@@ -85,7 +88,7 @@ export function buildCase(c, L) {
   // Қуат блогының қаптамасы
   if (L.shroud) {
     const w = D - bezel - 8, z = glass - 9, d = z - tray;
-    const t = roundRect(w, d, 2); for (let i = 0; i < 9; i++) t.holes.push(roundRect(5, d - 50, 2.4, -w / 2 + 40 + i * 13, 0, T.Path));
+    const cut = rad === 'front' ? 54 : nf ? 24 : 0, t = roundRect(w - cut, d, 2, -cut / 2); // алдыңғы желдеткіш пен радиаторға орын for (let i = 0; i < 9; i++) t.holes.push(roundRect(5, d - 50, 2.4, -w / 2 + 40 + i * 13, 0, T.Path));
     sh.plate(t, 2.4, soft, [-bezel / 2, L.floor - 2.4, (z + tray) / 2], [-PI / 2, 0, 0]);
     const s = roundRect(w, L.floor - base - 6, 2, 0, 0); s.holes.push(roundRect(122, 66, 5, x0 + 78 + bezel / 2, -4, T.Path));
     sh.plate(s, 2, soft, [-bezel / 2, (L.floor + base) / 2, z - 2]);
@@ -103,8 +106,10 @@ export function buildCase(c, L) {
 export function buildCables(c, L, { board, gpu, psu }) {
   const k = new Kit(), mat = (psu?.color || c.color) === 'white' || c.color === 'white' ? M.white : M.blackSoft, { m, bx, by, bz, tray } = L;
   const gx = Math.min(bx + m.w + 15, L.in1 - 12), yA = by + m.atx[1];
-  ribbon(k, [[bx + m.atx[0], yA, bz + 13], [bx + m.atx[0] + 3, yA, bz + 30], [gx - 1, yA - 1, bz + 24], [gx, yA - 2, tray - 4]], 12, 4.3, [0, 1, 0], mat);
-  ribbon(k, [[bx + m.eps[0], by + m.eps[1], bz + 13], [bx + m.eps[0], by + 2, bz + 24], [bx + m.eps[0], by + 14, bz + 12], [bx + m.eps[0], by + 16, tray - 3]], 4, 4.2, [1, 0, 0], mat);
+  const wr = wrap(c, L), ax = bx + m.atx[0], we = bx + m.w; // wr: кабель платаның шетінен айналады
+  ribbon(k, wr ? [[ax, yA, bz + 13], [ax + 3, yA, bz + 27], [we + 9, yA, bz + 24], [we + 12, yA, bz + 4], [we + 2, yA, bz - 7], [we - 15, yA, bz - 7]] : [[ax, yA, bz + 13], [ax + 3, yA, bz + 30], [gx - 1, yA - 1, bz + 24], [gx, yA - 2, tray - 4]], 12, 4.3, [0, 1, 0], mat);
+  const ey = Math.min(by + 16, c.H - 10); // төбеден шықпасын
+  ribbon(k, [[bx + m.eps[0], by + m.eps[1], bz + 13], [bx + m.eps[0], Math.min(by + 2, ey - 8), bz + 24], [bx + m.eps[0], ey - 2, bz + 12], [bx + m.eps[0], ey, tray - 3]], 4, 4.2, [1, 0, 0], mat);
   // Видеокарта қуаты: аша картаның шетіне кіреді, кабель одан шығып, картаның үстінен артқа иіледі де, оң жақтағы тесікке кетеді
   if (gpu && gpu.plug !== 'none') {
     const wide = gpu.plug === '16', { x, z: d } = gpuPlug(gpu), y0 = L.gpu[1] - d, e = L.gpu[2] + gpu.h, out = Math.max(1.5, Math.min(9, L.glass - e - 17)), h = gpuHole(L, c), up = new T.Vector3(0, 1, 0), rise = L.cube ? 14 : 15.5, y = y0 + rise;
@@ -112,7 +117,7 @@ export function buildCables(c, L, { board, gpu, psu }) {
     for (const i of list) {
       const px = L.gpu[0] + x + i * 22, off = list.length > 1 ? (i ? 11.4 : -3.8) : 0, cols = wide ? 6 : 4, w = wide ? 22 : 18.4;
       k.box(w, wide ? 8.6 : 9.6, out + 9, M.slot, [px, y0, e + out / 2 - 4.5], [0, 0, 0], 1); k.box(wide ? 6 : 5, 1.8, out + 5, M.blackSoft, [px, y0 + (wide ? 5 : 5.5), e + out / 2 - 2.5], [0, 0, 0], 0.6);
-      loom(k, [[px, y0, e + out - 3], [px, y0, e + out], [px, y0 + 2.6, e + out + 5.2], [px, y0 + rise / 2, e + out + 7.6], [px, y - 2.4, e + out + 5], [px, y, e + out - 1], [px + 1, y, e - 16], [(px + h.x + off) / 2, y, (e - 16 + tray + 26) / 2], [h.x + off - 1, y, tray + 26], [h.x + off, y - 1.5, tray + 8], [h.x + off, y - 1.5, tray - 6]],
+      loom(k, [[px, y0, e + out - 3], [px, y0, e + out], [px, y0 + 2.6, e + out + 5.2], [px, y0 + rise / 2, e + out + 7.6], [px, y - 2.4, e + out + 5], [px, y, e + out - 1], [px + 1, y, e - 16], [(px + h.x + off) / 2, y, (e - 16 + tray + 26) / 2], ...(wr ? [[we + 15, y, tray + 26], [we + 14, y, tray + 9], [we + 13.5, y, tray - 5]] : [[h.x + off - 1, y, tray + 26], [h.x + off, y - 1.5, tray + 8], [h.x + off, y - 1.5, tray - 6]])],
         { cols, rows: 2, pitch: wide ? 3.35 : 3.7, rad: 1.6, mat, side: (p, t) => (p.y < y - 1.2 && p.z > e - 6 ? new T.Vector3(1, 0, 0) : new T.Vector3().crossVectors(t, up)), combs: [0.36, 0.74], comb: mat === M.white ? M.slotGrey : M.slot });
     }
   }

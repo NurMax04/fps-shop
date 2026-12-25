@@ -12,21 +12,21 @@
 <link rel="preload" as="image" href="img/home-off-m.webp" media="(max-width: 940px)"><link rel="preload" as="image" href="img/home-off.webp" media="(min-width: 941px)">
 <link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/home.css">
 </head>
-<body class="home">
+<body class="home" data-title="tt_home">
 <header class="top" data-header></header>
 <main>
   <section class="hero">
     <div class="shot" id="lights"><picture><source media="(max-width: 940px)" srcset="img/home-off-m.webp"><img src="img/home-off.webp" alt="" width="1792" height="1008" fetchpriority="high"></picture><picture class="lit"><source media="(max-width: 940px)" srcset="img/home-on-m.webp"><img src="img/home-on.webp" alt="" width="1792" height="1008"></picture><button class="switch" id="switch" aria-pressed="true"></button></div>
-    <div class="say"><h1 data-t="h_title"></h1><p data-t="h_sub"></p></div>
-    <nav class="doors"><a class="main" href="build.html"><b data-t="go_build"></b><span data-t="go_build_d"></span></a><a href="build.html?auto"><b data-t="go_auto"></b><span data-t="go_auto_d"></span></a><a href="clean.html"><b data-t="go_clean"></b><span data-t="go_clean_d"></span></a><a href="parts.html"><b data-t="go_parts"></b><span data-t="go_parts_d"></span></a></nav>
+    <div class="say"><h1 data-t="h_title">Соберите компьютер и посмотрите на него до покупки</h1><p data-t="h_sub">FPS SHOP собирает ПК в Астане и Актау и отправляет по Казахстану. Здесь можно подобрать детали, которые подходят друг к другу, или записаться на чистку.</p></div>
+    <nav class="doors"><a class="main" href="build.html"><b data-t="go_build">Собрать компьютер</b><span data-t="go_build_d">Конструктор в 3D проверяет совместимость</span></a><a href="build.html?auto"><b data-t="go_auto">Подобрать под бюджет</b><span data-t="go_auto_d">Назовите сумму, список готов сразу</span></a><a href="clean.html"><b data-t="go_clean">Записаться на чистку</b><span data-t="go_clean_d">Пыль, термопаста, проверка</span></a><a href="parts.html"><b data-t="go_parts">Каталог и периферия</b><span data-t="go_parts_d">120 моделей в 13 разделах</span></a></nav>
   </section>
-  <section class="zone"><img src="img/photo-zone.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"><div><h2 data-t="z_h"></h2><p data-t="z_hd"></p><a class="btn yellow" href="build.html" data-t="go_build"></a></div></section>
-  <section class="feed" id="builds"><div class="wrap"><h2 data-t="b_title"></h2><p class="lead" data-t="b_sub"></p></div><div class="grid" id="feed"></div></section>
-  <section class="plat"><div class="wrap"><h2 data-t="p_title"></h2><p class="lead" data-t="p_sub"></p><div class="socks" id="socks"></div></div></section>
-  <section class="serv on-violet"><div class="wrap"><h2 data-t="s_title"></h2><ul><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li><li data-t="s4"></li></ul>
-    <div class="where"><p data-t="s_where"></p><a class="btn white" id="wa" target="_blank" rel="noopener" data-t="s_write"></a><a class="ig" id="ig" target="_blank" rel="noopener">@fps_shopp</a></div></div></section>
+  <section class="zone"><img src="img/photo-zone.webp" alt="" width="1200" height="675" loading="lazy" decoding="async"><div><h2 data-t="z_h">Фотозона для вашей сборки</h2><p data-t="z_hd">Соберите компьютер, откройте фотозону, и телефон рассчитает снимок лучами: неон отразится в стекле, подсветка ляжет на стол. Готовый кадр можно сохранить или сразу отправить в сторис.</p><a class="btn yellow" href="build.html" data-t="go_build">Собрать компьютер</a></div></section>
+  <section class="feed" id="builds"><div class="wrap"><h2 data-t="b_title">Сборки из Instagram магазина</h2><p class="lead" data-t="b_sub">Состав, дата и цена взяты из постов @fps_shopp. Любую можно открыть и поменять под себя.</p></div><div class="grid" id="feed"></div></section>
+  <section class="plat"><div class="wrap"><h2 data-t="p_title">Intel и AMD не смешиваются</h2><p class="lead" data-t="p_sub">Процессор ставится только в плату со своим сокетом. Выберите платформу, остальное конструктор отсечёт сам.</p><div class="socks" id="socks"></div></div></section>
+  <section class="serv on-violet"><div class="wrap"><h2 data-t="s_title">Что делает магазин</h2><ul><li data-t="s1">Собирает ПК под ваши задачи</li><li data-t="s2">Два бесплатных обслуживания в год</li><li data-t="s3">Подбирает весь сетап: монитор, мышь, клавиатуру</li><li data-t="s4">Отправляет по всему Казахстану</li></ul>
+    <div class="where"><p data-t="s_where">Магазины в Астане и Актау</p><a class="btn white" id="wa" target="_blank" rel="noopener" data-t="s_write">Написать в WhatsApp</a><a class="ig" id="ig" target="_blank" rel="noopener">@fps_shopp</a></div></div></section>
 </main>
-<footer><p data-t="foot"></p></footer>
+<footer><p data-t="foot">Модели деталей нарисованы для сайта и могут отличаться от реальных. Цены и расчёт FPS ориентировочные.</p></footer>
 <script type="module" src="js/home-page.js"></script>
 </body>
 </html>

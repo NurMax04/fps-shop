@@ -40,3 +40,10 @@ python -m http.server 8810 --directory fps-shop
 ## Қолданылған кітапханалар
 Three.js r188 (MIT), N8AO (CC0), Onest қарпі (OFL). 3D тәсілдері: `CloudAI-X/threejs-skills`, `cesartevisual/threejs-skills`. Трассировка осы сайтқа арнап жазылған.
 `vendor/` қайта жинау: `tools/vendor-entry.js` (three.js), `vendor-geo.js` (geo.js), `vendor-fx.js` (fx.js, `--external:three`, сосын `from"three"` орнына `from"./three.js"`) файлдарын esbuild арқылы `--bundle --minify --format=esm` параметрлерімен жинаңыз.
+
+## Тексеру
+
+- `node --test test/rules.test.mjs`: үйлесімділік ережелері.
+- `node tools/overlap.mjs`: 3D бөлшектер бір-бірінен өтпей ме (сервер қосулы тұрсын). Модель не корпус қосылса, міндетті түрде іске қос.
+- `node tools/text.mjs`: `js/i18n.js` өзгерген сайын. Орысша мәтінді HTML ішіне жазады, баяу интернетте бет бос тұрмайды.
+- Экран тексергенде ені ретінде берілген санды ал: мобильді эмуляцияда `innerWidth` асып кеткен бетпен бірге үлкейеді.

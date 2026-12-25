@@ -15,3 +15,6 @@ export const count = (b) => CATS.filter((c) => b[c]).length;
 export const extra = (b) => PERI.filter((c) => b[c]).length;
 export const link = (b) => new URL('build.html?b=' + ALL.map((c) => b[c]).filter(Boolean).join(','), location.href).href;
 export const same = (a, b) => CATS.every((c) => (a[c] || null) === (b[c] || null));
+// Басқа бетте жинақ өзгеріп, адам «артқа» қайтса, жаңа жинақты алу: f(жинақ)
+const raw = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export function onReturn(f) { let left = null; addEventListener('pagehide', () => (left = raw())); addEventListener('pageshow', (e) => { if (e.persisted && raw() && raw() !== left) try { f(clean(JSON.parse(raw()))); } catch {} }); }
