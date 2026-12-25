@@ -14,7 +14,7 @@ const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() 
 const open = () => new Promise((ok, no) => { const r = indexedDB.open('fps-photo', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = no; });
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = no; });
 const shelf = async () => { try { const db = await within(900, open()), s = (m) => db.transaction('s', m).objectStore('s'); return { get: (k) => ask(s('readonly').get(k)), put: (k, v) => ask(s('readwrite').put(v, k)), clear: () => ask(s('readwrite').clear()), close: () => db.close() }; } catch { return null; } };
-export const keyOf = (d) => JSON.stringify(['v4', cfg.lite, d.yaw, ...[...CATS, ...PERI].map((c) => d.ids[c] || 0)]);
+export const keyOf = (d) => JSON.stringify(['v5', cfg.lite, d.yaw, ...[...CATS, ...PERI].map((c) => d.ids[c] || 0)]);
 export async function stored(d) { let db; try { db = await shelf(); return !!db && (await within(900, db.get('meta')))?.key === keyOf(d); } catch { return false; } finally { db?.close(); } }
 export async function cached(d, emit) {
   let db; try {

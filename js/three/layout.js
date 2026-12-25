@@ -31,7 +31,7 @@ export function layout(c, board, cooler, psu, gpu) {
     const fs = cooler.rad === 280 ? 140 : 120, zc = Math.max(glass - fs / 2 - 8, bz + 40);
     if (spot === 'front') L.rad = { spot, p: [x1 - bezel - 42, Math.min(floor + 8 + len / 2, c.H - 10 - len / 2), 4], r: [PI / 2, PI / 2, 0], end: 1 };
     else if (spot === 'side') L.rad = { spot, p: [x1 - 16 - 60, floor + 4 + len / 2, tray - 30], r: [0, 0, PI / 2], end: 1 };
-    else L.rad = { spot: spot || 'top', p: [Math.min(6, x1 - len / 2 - 8), c.H - 26, zc], r: [PI / 2, 0, 0], end: 1 };
+    else L.rad = { spot: spot || 'top', p: [Math.min(6, x1 - len / 2 - (c.fans.front ? bezel + 28 : 8)), c.H - 26, zc], r: [PI / 2, 0, 0], end: 1 };
     L.rad.local = { p: L.rad.p.map((v, i) => v - L.cooler[i]), r: L.rad.r, end: L.rad.end };
   }
   return L;

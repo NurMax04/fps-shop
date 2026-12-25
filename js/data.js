@@ -126,7 +126,7 @@ const kase = [
   { id: 'c60w', name: 'Ocypus Gamma C60 WH ARGB', style: 'mesh', D: 392, W: 216, H: 463, boards: ['ITX', 'mATX', 'ATX'], gpu: 330, gpuRad: 308, cooler: 165, rad: { top: 240, front: 360 }, psu: 170, color: 'white', fanStyle: 'blades', fans: { front: 3, rear: 1 }, rgb: true, price: 34000, shop: true, approx: true },
   { id: 'cfv235', name: 'Cougar CFV235', style: 'aquarium', D: 460, W: 235, H: 493, boards: ['ITX', 'mATX', 'ATX'], gpu: 400, cooler: 175, rad: { top: 360 }, psu: 200, single: true, color: 'black', fanStyle: 'edge', fans: { side: 3, rear: 1 }, rgb: true, price: 52000, shop: true },
   { id: 'o11mini', name: 'Lian Li O11 Dynamic Mini V2 Flow', style: 'aquarium', D: 424, W: 273, H: 400, boards: ['ITX', 'mATX', 'ATX'], gpu: 400, cooler: 160, rad: { top: 360, side: 240 }, psu: 200, color: 'white', fanStyle: 'edge', fans: { side: 2, bottom: 3, rear: 1 }, rgb: true, price: 89000, shop: true },
-  { id: 'north', name: 'Fractal Design North', style: 'wood', D: 447, W: 215, H: 469, boards: ['ITX', 'mATX', 'ATX'], gpu: 355, cooler: 170, rad: { top: 240, front: 360 }, psu: 255, color: 'black', fanStyle: 'plain', fans: { front: 2 }, price: 98000 },
+  { id: 'north', name: 'Fractal Design North', style: 'wood', D: 447, W: 215, H: 469, boards: ['ITX', 'mATX', 'ATX'], gpu: 355, gpuRad: 354, cooler: 170, rad: { top: 240, front: 360 }, psu: 255, color: 'black', fanStyle: 'plain', fans: { front: 2 }, price: 98000 },
   { id: 'ch160', name: 'DeepCool CH160', style: 'cube', D: 336, W: 200, H: 284, boards: ['ITX', 'mATX'], gpu: 305, cooler: 172, rad: {}, psu: 160, color: 'black', fanStyle: 'plain', fans: { rear: 1 }, price: 29000, approx: true },
 ];
 
