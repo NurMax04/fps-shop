@@ -20,6 +20,16 @@ export function builder(lite = LITE) {
   } catch { fail(); }
 }
 export const run = (d, step, obj) => { builder(); return w ? new Promise((ok, no) => { const id = ++seq; wait.set(id, { ok, no, d, step, obj }); w.postMessage({ ...d, id }); }) : local.then(async (b) => (d.type === 'photo' ? (await (await import('./photo-build.js')).photo(d, step, obj, false)).out : b.buildPart(d.cat, d.ids, d.solo))); };
+// Фотозона сахнасы. Worker үнсіз қалса не жүктелмей қалса, жаңасын қосып, сақталған көшірмесіз басынан құрады; ол да болмаса, осы ағында құрады
+export async function scene(d, step, obj, clear) {
+  for (const ms of [12000, 25000]) {
+    let last = performance.now(), t, live = true; const tick = (f) => (x) => { last = performance.now(); if (live) f(x); };
+    try { return await Promise.race([run({ ...d, fresh: ms > 12000 }, tick(step), tick(obj)), new Promise((_, no) => { t = setInterval(() => performance.now() - last > ms && no(Error('worker үнсіз')), 500); })]); }
+    catch (e) { console.warn('фотозона қайта басталды:', String(e)); live = false; clear(); w?.terminate(); w = local = undefined; wait.clear(); await new Promise((r) => setTimeout(r, 300)); }
+    finally { clearInterval(t); }
+  }
+  const [K] = await Promise.all([import('./kit.js'), import('./build.js?again')]); K.cfg.lite = LITE; return (await (await import('./photo-build.js?again')).photo(d, step, obj, false)).out;
+}
 // Фотозонаға алдын ала дайындық: бөлек worker, жинақ өзгерсе бірден тоқтайды
 let pw; export function prep(d) { pw?.terminate(); pw = null; if (!d || !w || typeof indexedDB === 'undefined') return; pw = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); const end = () => { pw?.terminate(); pw = null; }; pw.onmessage = end; pw.onerror = end; pw.postMessage({ type: 'init', lite: LITE, font: new URL('../../fonts/onest-latin.woff2', import.meta.url).href }); pw.postMessage({ type: 'prep', yaw: YAW, id: 1, ...d }); }
 export const YAW = -0.62;

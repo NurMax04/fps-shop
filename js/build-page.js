@@ -52,6 +52,7 @@ function drawStatus(list) {
 }
 
 // ── Оң жақ: тексеру ────────────────────────────────────────────────────
+const zone = () => 'photo.html?b=' + ALL.map((c) => build[c]).filter(Boolean).join(','); // жинақ сілтеменің өзінде: сақтау істемесе де жетеді
 const meter = (label, a, b, text, lv) => `<div class="meter ${lv}"><span>${label}</span><span>${text}</span><i><u style="width:${Math.min(100, (a / b) * 100)}%"></u></i></div>`;
 function viewChecks(list) {
   const p = parts(build), rank = { err: 0, warn: 1, ok: 2 }, miss = CATS.filter((c) => !build[c]), lv = (code) => list.find((x) => x.code === code)?.level || 'ok';
@@ -62,7 +63,7 @@ function viewChecks(list) {
   if (p.psu && (p.cpu || p.gpu)) m += meter(t('m_pow'), draw(p), p.psu.w, t('watt', { a: draw(p), b: p.psu.w }), lv('power'));
   const f = fps(build, res), top = 700, done = !miss.length && worst(list) !== 'err';
   if (!store.count(build)) return `<h2>${t('start_t')}</h2><div class="start"><button data-cat="cpu"><b>${t('start_0')}</b><span>${t('start_0d')}</span></button><button data-act="auto"><b>${t('auto')}</b><span>${t('start_1d')}</span></button></div><h3>${t('start_2')}</h3><div class="pre">${BUILDS.map((x) => `<button data-pre="${x.id}"><img src="img/builds/${x.id}.webp" alt="" width="360" height="450" loading="lazy" decoding="async"><b>${x.title[lang]}</b><span>${byId[x.parts.cpu].mark}, ${byId[x.parts.gpu].chip}</span></button>`).join('')}</div>`;
-  return `${done ? `<a class="ready" href="photo.html"><img src="img/photo-zone.webp" alt="" width="640" height="360" decoding="async"><span><b>${t('ready_t')}</b>${t('ready_d')}</span><em>${I.cam}${t('ready_go')}</em></a>` : ''}<h2>${t('checks')}</h2>
+  return `${done ? `<a class="ready" href="${zone()}"><img src="img/photo-zone.webp" alt="" width="640" height="360" decoding="async"><span><b>${t('ready_t')}</b>${t('ready_d')}</span><em>${I.cam}${t('ready_go')}</em></a>` : ''}<h2>${t('checks')}</h2>
     ${rows ? `<ul class="checks">${rows}</ul>` : `<p class="empty">${t('st_empty')}</p>`}
     ${miss.length && miss.length < 8 ? `<p class="miss-h">${t('need_list')}</p><p class="miss">${miss.map((c) => `<button data-cat="${c}">${t(c)}</button>`).join('')}</p>` : ''}
     ${m ? `<div class="meters">${m}</div>` : ''}
@@ -107,7 +108,7 @@ function draw_() {
   const list = check(build), p = $('#pick'), y = shownCat === cat ? p.scrollTop : 0; shownCat = cat;
   drawList(list); drawStatus(list); p.innerHTML = cat ? viewPick() : viewChecks(list); p.scrollTop = y;
   document.querySelectorAll('[data-view]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.view === (apart ? '1' : setup ? '2' : '0')); if (b.dataset.view === '2') b.hidden = !store.extra(build); if (b.dataset.view === '1') b.hidden = store.count(build) < 2; });
-  $('#zone').hidden = store.count(build) < 8 || worst(list) === 'err';
+  $('#zone').hidden = store.count(build) < 8 || worst(list) === 'err'; $('#zone').href = zone();
   $('[data-act=light]').setAttribute('aria-pressed', day);
   $('#dots').innerHTML = ['violet', 'magenta', 'ice', 'mint', 'rainbow'].map((c) => `<button data-rgb="${c}" class="${c}" aria-pressed="${c === color}" aria-label="${t('c_' + c)}" title="${t('c_' + c)}"></button>`).join('');
   $('#hint').textContent = t(matchMedia('(pointer: coarse)').matches ? 'drag_m' : 'drag'); labels(); ahead();
@@ -129,12 +130,14 @@ function place(s) {
 }
 
 // ── Фотозонаға дайындық: жинақ толық болып, адам кідіргенде сахна бөлек ағында алдын ала құрылады ──
-let prepT, prepK;
+let prepT, prepK, stopPrep = () => {};
 function ahead() {
   if (!stage || (navigator.deviceMemory || 4) < 3) return; const full = !$('#zone').hidden, k = full ? JSON.stringify(build) : ''; if (k === prepK) return; prepK = k; clearTimeout(prepT);
-  import('./three/pack.js').then(({ prep }) => { prep(null); if (full) prepT = setTimeout(() => prep({ ids: build }), 2200); });
-  if (full && !document.head.querySelector('[href="photo.html"]')) for (const [h, as] of [['photo.html', ''], ['css/photo.css', 'style'], ['js/photo-page.js', 'script'], ['js/three/trace.js', 'script'], ['js/three/photo-build.js', 'script']]) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: h, as }));
+  import('./three/pack.js').then(({ prep }) => { stopPrep = () => prep(null); stopPrep(); if (full) prepT = setTimeout(() => prep({ ids: build }), 2200); });
+  if (full && !document.head.querySelector('[rel=prefetch]')) for (const [h, as] of [['css/photo.css', 'style'], ['js/photo-page.js', 'script'], ['js/three/trace.js', 'script'], ['js/three/photo-build.js', 'script']]) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: h, as }));
 }
+
+addEventListener('pagehide', () => { clearTimeout(prepT); prepK = null; stopPrep(); }); // бет жабылса, дайындық тоқтап, дерекқор босайды
 
 // ── Терезелер мен батырмалар ───────────────────────────────────────────
 function sheet(v) { document.body.classList.toggle('sheet', v ?? !document.body.classList.contains('sheet')); }
@@ -175,7 +178,7 @@ addEventListener('click', async (e) => {
     case 'link': return toast((await copy(store.link(build))) ? t('link_copied') : t('copy_fail'));
   }
 });
-for (const n of ['click', 'auxclick']) addEventListener(n, (e) => { if (e.target.closest('a[href="photo.html"]')) store.save(build); }, true); // сілтемемен ашылған жинақ та фотозонаға жетсін
+for (const n of ['click', 'auxclick']) addEventListener(n, (e) => { if (e.target.closest('a[href^="photo.html"]')) store.save(build); }, true); // сілтемемен ашылған жинақ та фотозонаға жетсін
 document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (document.body.classList.contains('sheet')) sheet(false); else if (cat) open(null); } });
 onLang(() => draw_()); draw_(); paint();

@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DB, ALL, BUILDS } from '../js/data.js';
-const U = 'http://localhost:8810/', out = process.cwd().replaceAll('\\', '/'), [mode, only] = process.argv.slice(2), SET = 'preset=mazhor&add=pg27aqwp,aula-f75,superlight2,gprox2,gsr-se&rgb=ice';
+const U = process.env.BASE || 'http://localhost:8810/', out = process.cwd().replaceAll('\\', '/'), [mode, only] = process.argv.slice(2), SET = 'preset=mazhor&add=pg27aqwp,aula-f75,superlight2,gprox2,gsr-se&rgb=ice';
 const go = (jobs, limit) => { const f = join(tmpdir(), `fps-export-${process.pid}.json`); writeFileSync(f, JSON.stringify(jobs)); return spawnSync(process.execPath, ['tools/shoot.mjs', f], { stdio: 'inherit', env: { ...process.env, LIMIT: String(limit) } }).status; };
 if (mode === 'parts') process.exit(go([['cpu', 'board', 'monitor'], ['gpu', 'ram', 'keyboard', 'mouse'], ['ssd', 'psu', 'cooler', 'headset'], ['case', 'pad']].map((g) => g.filter((c) => !only || only.split(',').includes(c))).filter((g) => g.length).map((g) => ({ url: U + 'tools/render.html?s=440', w: 600, h: 400, steps: [{ saveAll: `(async()=>{const o={};for(const id of ${JSON.stringify(g.flatMap((c) => DB[c].map((x) => x.id)))})o['${out}/img/parts/'+id+'.webp']=await shot(id);return JSON.stringify(o)})()` }] })), 60000));
 const P = { // аты: [мекенжай, ені × биіктігі, үлгі саны]

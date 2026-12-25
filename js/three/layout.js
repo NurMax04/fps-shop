@@ -23,7 +23,7 @@ export function layout(c, board, cooler, psu, gpu) {
   L.ram = at(0, m.ramY, 4); L.gpu = at(-8, m.pcie[1] + 1, 5); L.ssd = at(m.m2[0] - 1, m.m2[1], 5);
   const pl = psu?.len || 140;
   L.psu = dual ? { p: [x0 + 10 + pl / 2, base + 80, -c.W / 2 + 48], r: [PI / 2, 0, 0] }
-    : cube ? { p: [x1 - 14 - 44, c.H - 16 - pl / 2, tray + 78], r: [0, 0, -PI / 2] }
+    : cube ? { p: [x1 - 14 - 44, c.H - 9 - pl / 2, tray + 78], r: [0, 0, -PI / 2] }
       : { p: [x0 + 8 + pl / 2, base + 47, tray + 76], r: [0, 0, 0] };
   // Сұйық салқындату радиаторы
   if (cooler?.type === 'aio') {

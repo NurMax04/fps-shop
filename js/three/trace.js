@@ -160,14 +160,16 @@ export class Tracer {
     this.wU = { uBase: { value: new T.Color() }, uRough: { value: 0.95 }, uEmit: { value: 0 }, uRgb: { value: new T.Color() } }; this.mesh(new T.PlaneGeometry(70, 34), id, gmat({ FLAT: 1 }, this.wU)).matrix.makeTranslation(0, 9, WZ); this.mesh(new T.BoxGeometry(56, 0.42, 0.06), id, gmat({ FLAT: 1 }, (this.eU = { uBase: { value: new T.Color(0x3a2a1d) }, uRough: { value: 0.6 }, uEmit: { value: 0 }, uRgb: { value: new T.Color() } }))).matrix.makeTranslation(0, -0.21, 3.4);
     this.strips = [-3.7, 3.7].map((x) => { const U = { uBase: { value: new T.Color(0) }, uRough: { value: 1 }, uEmit: { value: 1 }, uRgb: { value: new T.Color() } }, m = this.mesh(new T.PlaneGeometry(0.22, 6.4), id, gmat({ FLAT: 1 }, U)); m.matrix.makeTranslation(x, 3.6, WZ + 0.012); m.U = U; return m; }); this.look();
   }
+  clear() { for (const s of [this.scene, this.glass]) for (const o of [...s.children]) if (o.userData.part) { o.removeFromParent(); o.geometry.dispose(); } }
   // Бір бөлшек сахнаға қосылады
   put(o) {
-    const M = this.M;
+    const M = this.M, had = new Set([...this.scene.children, ...this.glass.children]);
     for (const p of o.packs) {
       for (const k of ['o', 'net', 'rgb']) if (p[k]) this.mesh(geoOf(p[k]), o.m, o.cat === 'sign' ? M.sign : M[k]); if (p.glass) this.mesh(geoOf(p.glass), o.m, M.glass, this.glass);
       if (p.dec) { const q = p.dec.map, t = q.data ? new T.DataTexture(q.data, q.width, q.height) : new T.Texture(q); t.flipY = false; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; this.mesh(geoOf(p.dec), o.m, gmat({ UV: 1, DEC: 1 }, { uMap: { value: t } }, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); }
       for (const b of p.blades) { const g = geoOf(b.g), n = b.g.p.length / 3, c = b.m.length / 16; if (!b.lit) { const a = new Uint8Array(n * 4), r = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { a.set([...b.c, 255], i * 4); r.set([b.r * 255, 20], i * 4); } g.setAttribute('aCol', new T.BufferAttribute(a, 4, true)); g.setAttribute('aRM', new T.BufferAttribute(r, 4, true)); } const q = new T.InstancedMesh(g, b.lit ? M.bl : M.bd, c); q.instanceMatrix.array.set(b.m); q.matrixAutoUpdate = false; q.matrix.fromArray(o.m); q.frustumCulled = false; this.scene.add(q); }
     }
+    for (const s of [this.scene, this.glass]) for (const c of s.children) if (!had.has(c)) c.userData.part = true;
   }
   // Сәуле ағашы мен жарық кестесі
   tree(d) { const tex = (a, w, h) => { const t = new T.DataTexture(a, w, h, T.RGBAFormat, T.FloatType); t.needsUpdate = true; return t; }, u = this.P.u; u.tN.value = tex(d.nodes.a, 1024, d.nodes.h); u.tT.value = tex(d.tris.a, 1024, d.tris.h); u.tL.value = tex(d.lights, 2048, 1); u.uPower.value = d.power || 1; this.count = d.count; }

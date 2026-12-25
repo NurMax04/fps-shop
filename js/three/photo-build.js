@@ -8,13 +8,20 @@ import { desk } from './layout.js';
 const mul = (p, r, s = 1) => new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), new T.Vector3(s, s, s));
 
 
+// Күту шегі: дерекқор құлыптанып қалса да (басқа қойынды, iOS), фотозона тұрып қалмайды
+const within = (ms, p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Error('уақыт бітті')), ms))]);
 // Дайын сахна браузерде сақталады (IndexedDB, тек соңғысы): конструктор оны алдын ала дайындап қояды, фотозона бірден ашылады
-const open = () => new Promise((ok, no) => { const r = indexedDB.open('fps-photo', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = no; });
+const open = () => new Promise((ok, no) => { const r = indexedDB.open('fps-photo', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = no; });
 const ask = (r) => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = no; });
-const shelf = async () => { try { const db = await open(), s = (m) => db.transaction('s', m).objectStore('s'); return { get: (k) => ask(s('readonly').get(k)), put: (k, v) => ask(s('readwrite').put(v, k)), clear: () => ask(s('readwrite').clear()) }; } catch { return null; } };
-export const keyOf = (d) => JSON.stringify(['v2', cfg.lite, d.yaw, ...[...CATS, ...PERI].map((c) => d.ids[c] || 0)]);
+const shelf = async () => { try { const db = await within(900, open()), s = (m) => db.transaction('s', m).objectStore('s'); return { get: (k) => ask(s('readonly').get(k)), put: (k, v) => ask(s('readwrite').put(v, k)), clear: () => ask(s('readwrite').clear()), close: () => db.close() }; } catch { return null; } };
+export const keyOf = (d) => JSON.stringify(['v3', cfg.lite, d.yaw, ...[...CATS, ...PERI].map((c) => d.ids[c] || 0)]);
+export async function stored(d) { let db; try { db = await shelf(); return !!db && (await within(900, db.get('meta')))?.key === keyOf(d); } catch { return false; } finally { db?.close(); } }
 export async function cached(d, emit) {
-  try { const db = await shelf(), m = await db?.get('meta'); if (m?.key !== keyOf(d)) return null; const all = await Promise.all([...Array(m.n)].map((_, i) => db.get(i))), b = await db.get('bvh'); if (!b || all.some((o) => !o)) return null; for (const o of all) emit?.(o); return { out: b, move: moves(b) }; } catch { return null; }
+  let db; try {
+    db = await shelf(); const m = db && (await within(900, db.get('meta'))); if (m?.key !== keyOf(d)) return null;
+    const all = await within(4000, Promise.all([...[...Array(m.n)].map((_, i) => db.get(i)), db.get('bvh')])), b = all.pop(); if (!b || all.some((o) => !o)) return null;
+    for (const o of all) emit?.(o); return { out: b, move: moves(b) };
+  } catch { return null; } finally { db?.close(); }
 }
 const moves = (b) => [b.nodes.a.buffer, b.tris.a.buffer, b.lights.buffer];
 // Суретті шикі пиксельге айналдыру: сақтауға да, видеокартаға жіберуге де жылдам
@@ -37,7 +44,7 @@ function flat(o) {
 export async function photo({ ids, yaw }, step = () => {}, emit, save = true) {
   const p = parts(ids), L = layoutOf(p), root = new T.Matrix4().makeRotationY(yaw).multiply(new T.Matrix4().makeScale(0.01, 0.01, 0.01)), d = desk(p), key = keyOf({ ids, yaw });
   const home = { case: [[0, 0, 0], [0, 0, 0]], board: [L.board, [0, 0, 0]], cpu: [L.cpu, [0, 0, 0]], cooler: [L.cooler, [0, 0, 0]], ram: [L.ram, [0, 0, 0]], ssd: [L.ssd, [0, 0, 0]], gpu: [L.gpu, [0, 0, 0]], psu: [L.psu.p, L.psu.r], cables: [[0, 0, 0], [0, 0, 0]] };
-  const list = ['sign', 'case', 'gpu', 'cooler', ...CATS.filter((c) => !['case', 'gpu', 'cooler'].includes(c)), 'cables', ...PERI].filter((c) => c === 'sign' || (c === 'cables' ? p.board && p.psu : p[c])), S = [], jobs = []; let done = 0, db = save && (await shelf()); if (db) await db.clear().catch(() => (db = null));
+  const list = ['sign', 'case', 'gpu', 'cooler', ...CATS.filter((c) => !['case', 'gpu', 'cooler'].includes(c)), 'cables', ...PERI].filter((c) => c === 'sign' || (c === 'cables' ? p.board && p.psu : p[c])), S = [], jobs = []; let done = 0, db = save ? await shelf() : null; if (db) await within(900, db.clear()).catch(() => { db.close(); db = null; });
   const keep = (k, v) => { if (db) try { jobs.push(db.put(k, v)); } catch { db = null; } }; // көшірме осы сәтте жасалады, жазылуын күтпейміз
   for (const c of list) {
     const packs = await buildPart(c, ids), m = c === 'sign' ? mul([0, 5.15, -3.18], [0, 0, 0], 0.01) : home[c] ? root.clone().multiply(mul(...home[c])) : mul(d[c].slice(0, 3), [0, d[c][3], 0], 0.01), o = { cat: c, packs, m: [...m.elements] };
@@ -66,5 +73,5 @@ export async function photo({ ids, yaw }, step = () => {}, emit, save = true) {
   // Жарық кестесі: күштірек жарқырайтын үшбұрыш жиірек таңдалады
   const LN = 2048, lt = new Float32Array(LN * 4); for (let i = 0, j = 0; i < LN && em.length; i++) { const u = ((i + 0.5) / LN) * sum; while (j < em.length - 1 && em[j][1] < u) j++; lt[i * 4] = em[j][0]; }
   const out = { nodes: tex(nd, used * 8), tris: tex(td, N * 12), lights: lt, power: sum, count: N }; keep('bvh', out); step(1);
-  return { out, move: moves(out), saved: Promise.all(jobs).then(() => db?.put('meta', { key, n: list.length })).catch(() => {}) };
+  return { out, move: moves(out), saved: Promise.all(jobs).then(() => db?.put('meta', { key, n: list.length })).catch(() => {}).then(() => db?.close()) };
 }

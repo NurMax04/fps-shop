@@ -42,17 +42,20 @@ const paintRgb = () => { const c = COL[st.rgb]; tr.rgb = { mode: c ? 0 : 1, colo
 // Видеокартаға кезекпен екі бөліктен артық жұмыс берілмейді: кезек жиналып, бет қатып қалмасын
 const busyGl = (now) => { const g = tr.r.getContext(); while (line.length) { const [f, at, pure] = line[0]; if (g.clientWaitSync(f, 0, 0) === g.TIMEOUT_EXPIRED) break; g.deleteSync(f); line.shift(); if (pure) rows *= clamp(20 / Math.max(now - Math.max(at, freed), 1), 0.6, 1.3); freed = now; } return line.length > 1; };
 const fence = (now, pure) => { const g = tr.r.getContext(); line.push([g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), now, pure]); g.flush(); }; // pure — тек сәуле жолақтары: жылдамдық содан өлшенеді
+// Алғашқы сурет қай жолмен шықса да, жүктелу жазуы алынады
+const reveal = () => { const v = $('#veil').classList; if (!v.contains('off')) { v.add('off'); mark('first'); } };
+const soon = (ms, p) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]); // шейдер ұзақ жиналса да, күтіп тұрып қалмаймыз
 function loop(now) {
   raf = 0; if (document.hidden) return go(); const wait = busyGl(now);
   if (moving && now > moving) { moving = 0; if (phase !== 'parts') tr.reset(); }
   if (phase === 'parts') { // шейдерлер фонда жиналады, сосын ғана салынады: бет қатып қалмайды
-    if (dirty && !busy) { dirty = false; busy = true; tr.light().then(() => { busy = false; if (phase !== 'parts' || !tr) return; tr.preview(tr.full); $('#veil').classList.add('off'); if (!performance.getEntriesByName('ph:first').length) mark('first'); if (dirty) go(); }); } return moving ? go() : undefined;
+    if (dirty && !busy) { dirty = false; busy = true; soon(6000, tr.light()).then(() => { busy = false; if (phase !== 'parts' || !tr) return; tr.preview(tr.full); reveal(); if (dirty) go(); }); } return moving ? go() : undefined;
   }
   if (wait) return go();
   if (phase === 'small') {
     if (moving && line.length) return go();
     const S = tr.small, t0 = performance.now(); tr.step(S, S.h); if (warm) { tr.sync(); const d = (performance.now() - t0) / ((S.w * S.h) / 1e6); ms = ms ? Math.min(ms, d) : d; if (tr.n === 1) mark('rays'); }
-    tr.show(S, 3.5); if (!moving && tr.n >= 8) { if (warm) { warm = false; window.__ms = ms; budget = clamp(((LITE ? 9000 : 4000) / ((LITE ? 40 : 160) * ms)) * 1e6, LITE ? 5.2e5 : 7e5, LITE ? 1.1e6 : 1.5e6); shape(); } phase = 'full'; next = 3; rows = 14 / ((ms * tr.full.w) / 1e6); tr.reset(); state(); }
+    tr.show(S, 3.5); reveal(); if (!moving && tr.n >= 8) { if (warm) { warm = false; window.__ms = ms; budget = clamp(((LITE ? 9000 : 4000) / ((LITE ? 40 : 160) * ms)) * 1e6, LITE ? 5.2e5 : 7e5, LITE ? 1.1e6 : 1.5e6); shape(); } phase = 'full'; next = 3; rows = 14 / ((ms * tr.full.w) / 1e6); tr.reset(); state(); }
     fence(now, false); return go();
   }
   const S = tr.full; // бір кадрға сыйғанша жол есептейді: бет қатпайды, бірақ GPU толық жұмыс істейді
@@ -82,11 +85,11 @@ const fail = (m) => { $('#veil').classList.remove('off'); $('#veil').classList.a
 try {
   if (!store.count(build)) fail('z_empty'); else {
     fitFrame(); const [A, B, C] = await Promise.all([import('./three/trace.js'), import('./three/pack.js'), import('./wood.js')]); LITE = B.LITE; mark('modules');
-    const scene = B.run({ type: 'photo', ids: build, yaw: B.YAW }, (x) => { prog = x; state(); }, (o) => { if (!tr) return; tr.put(o); dirty = true; go(); }); scene.catch(() => {}); // бөлшектер worker-де құрылады, дайын болған сайын кадрға қосылады
+    const scene = B.scene({ type: 'photo', ids: build, yaw: B.YAW }, (x) => { prog = x; state(); }, (o) => { if (!tr) return; tr.put(o); dirty = true; go(); }, () => tr?.clear()); scene.catch(() => {}); // бөлшектер worker-де құрылады, дайын болған сайын кадрға қосылады
     tr = window.tracer = new A.Tracer($('#shot')); $('#shot').addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); tr = null; fail('z_fail'); });
     if (!tr.r.extensions.has('EXT_color_buffer_float') && !tr.r.extensions.has('EXT_color_buffer_half_float')) throw Error('float target');
     paintRgb(); tr.set = st.set; tr.room(C.woodCanvas(LITE ? 512 : 1024)); mark('room'); shape(); cancelAnimationFrame(raf); raf = 0; controls(); addEventListener('resize', fitFrame); const heavy = tr.heavy();
-    const d = await scene; mark(d.hit ? 'scene-hit' : 'scene'); tr.tree(d); prog = 0.95; state(); await heavy; mark('compiled'); phase = 'small'; tr.reset(); go();
+    const d = await scene; mark(d.hit ? 'scene-hit' : 'scene'); tr.tree(d); prog = 0.95; state(); await soon(20000, heavy); mark('compiled'); phase = 'small'; tr.reset(); go();
   }
-} catch (e) { console.error(e); fail('z_fail'); }
+} catch (e) { console.error(e); fail(tr && e.message !== 'float target' ? 'z_net' : 'z_fail'); }
 window.__ready = true;

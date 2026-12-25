@@ -168,3 +168,11 @@ export function fan(k, p, r, { size = 120, depth = 25, color = 'black', lit = tr
 export function ribbon(k, pts, count, pitch, dir, mat, rad = 1.7) {
   for (let i = 0; i < count; i++) { const o = (i - (count - 1) / 2) * pitch; k.tube(pts.map(([x, y, z]) => [x + dir[0] * o, y + dir[1] * o, z + dir[2] * o]), rad, mat, 22, 6); }
 }
+// Көп сымды кабель: cols × rows сым қатар жүріп, иілгенде бұралмайды. side(p, t) — кабельдің ені қай жаққа қарайды; combs — сымдарды ұстап тұратын тарақ орны
+export function loom(k, pts, { cols, rows = 2, pitch = 3.5, rad = 1.55, mat, side, combs = [], comb = M.black }) {
+  const c = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), false, 'centripetal'), n = cfg.lite ? 13 : 20, F = [];
+  const frame = (u) => { const p = c.getPointAt(u), t = c.getTangentAt(u), w = side(p, t); w.addScaledVector(t, -w.dot(t)).normalize(); return { p, t, w, v: new T.Vector3().crossVectors(t, w) }; };
+  for (let i = 0; i <= n; i++) F.push(frame(i / n));
+  for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) { const x = (a - (cols - 1) / 2) * pitch, y = (b - (rows - 1) / 2) * pitch; k.tube(F.map(({ p, w, v }) => [p.x + w.x * x + v.x * y, p.y + w.y * x + v.y * y, p.z + w.z * x + v.z * y]), rad, mat, 44, 7); }
+  for (const u of combs) { const { p, t, w, v } = frame(u), e = new T.Euler().setFromRotationMatrix(new T.Matrix4().makeBasis(w, v, t)); k.box(cols * pitch + 2, rows * pitch + 2, 2.6, comb, [p.x, p.y, p.z], [e.x, e.y, e.z], 0.8); }
+}
